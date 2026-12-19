@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+data
+.env
+.env.local
+.env.*.local
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+
+# gerado pelo Next.js
+AGENTS.md
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/

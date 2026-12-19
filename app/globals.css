@@ -1,0 +1,533 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #06080b;
+  --color-panel: #0b0f14;
+  --color-panel2: #11161d;
+  --color-panel3: #18202b;
+  --color-ink: #eef3f1;
+  --color-muted: #8b97a0;
+  --color-faint: #5f6b75;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line2: rgba(255, 255, 255, 0.15);
+  --color-signal: #c7f86a;
+  --color-teal: #5fe3cf;
+  --color-violet: #9b8cff;
+  --color-amber: #ffbf69;
+  --color-rose: #ff7b8a;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(199, 248, 106, 0.28);
+  color: #fff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* ---------- Componentes base ---------- */
+
+@layer components {
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-signal);
+  color: #0a0d07;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: #d4ff85;
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--color-line);
+  color: var(--color-ink);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--color-line2);
+}
+
+.btn-danger {
+  background: rgba(255, 123, 138, 0.1);
+  border-color: rgba(255, 123, 138, 0.25);
+  color: #ff9ba6;
+}
+
+.btn-danger:hover {
+  background: rgba(255, 123, 138, 0.18);
+}
+
+.btn-sm {
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.panel {
+  background: linear-gradient(180deg, rgba(17, 22, 29, 0.86), rgba(11, 15, 20, 0.9));
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+}
+
+.panel-flat {
+  background: rgba(13, 17, 23, 0.72);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+}
+
+.field {
+  width: 100%;
+  background: rgba(6, 8, 11, 0.7);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 14px;
+  color: var(--color-ink);
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.field::placeholder {
+  color: var(--color-faint);
+}
+
+.field:focus {
+  border-color: rgba(199, 248, 106, 0.5);
+  box-shadow: 0 0 0 3px rgba(199, 248, 106, 0.1);
+}
+
+.label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-muted);
+  margin-bottom: 7px;
+  letter-spacing: 0.01em;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  border: 1px solid var(--color-line);
+  color: var(--color-muted);
+  background: rgba(255, 255, 255, 0.03);
+  white-space: nowrap;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.text-gradient {
+  background: linear-gradient(110deg, #eef3f1 10%, #c7f86a 45%, #5fe3cf 72%, #9b8cff 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.page-wrap {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 26px 18px 64px;
+}
+
+@media (min-width: 1024px) {
+  .page-wrap {
+    padding: 36px 36px 72px;
+  }
+}
+}
+
+/* ---------- Markdown ---------- */
+
+.prose-eidra {
+  color: #dde5e2;
+  font-size: 15px;
+  line-height: 1.72;
+  overflow-wrap: anywhere;
+}
+
+.prose-eidra > :first-child {
+  margin-top: 0;
+}
+
+.prose-eidra > :last-child {
+  margin-bottom: 0;
+}
+
+.prose-eidra h1,
+.prose-eidra h2,
+.prose-eidra h3,
+.prose-eidra h4 {
+  color: #ffffff;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  margin: 1.35em 0 0.55em;
+}
+
+.prose-eidra h1 {
+  font-size: 1.4em;
+}
+
+.prose-eidra h2 {
+  font-size: 1.22em;
+}
+
+.prose-eidra h3 {
+  font-size: 1.06em;
+}
+
+.prose-eidra p {
+  margin: 0.68em 0;
+}
+
+.prose-eidra ul,
+.prose-eidra ol {
+  margin: 0.65em 0;
+  padding-left: 1.35em;
+}
+
+.prose-eidra ul {
+  list-style: disc;
+}
+
+.prose-eidra ol {
+  list-style: decimal;
+}
+
+.prose-eidra li {
+  margin: 0.3em 0;
+  padding-left: 0.15em;
+}
+
+.prose-eidra li::marker {
+  color: #7f8c95;
+}
+
+.prose-eidra strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.prose-eidra em {
+  color: #c4cfcc;
+}
+
+.prose-eidra a {
+  color: var(--color-signal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose-eidra code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 6px;
+  padding: 1.5px 5px;
+  color: #e9f7c9;
+}
+
+.prose-eidra pre {
+  background: #070a0e;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  margin: 0.9em 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.prose-eidra pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #dbe7e3;
+  font-size: inherit;
+}
+
+.prose-eidra blockquote {
+  border-left: 2px solid var(--color-signal);
+  padding: 2px 0 2px 14px;
+  margin: 0.9em 0;
+  color: #a9b6b2;
+}
+
+.prose-eidra hr {
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  margin: 1.4em 0;
+}
+
+.prose-eidra table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 0.9em 0;
+  font-size: 13.5px;
+}
+
+.prose-eidra th,
+.prose-eidra td {
+  border: 1px solid var(--color-line);
+  padding: 7px 11px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose-eidra th {
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font-weight: 600;
+}
+
+.prose-eidra.compact {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* ---------- Animações ---------- */
+
+@keyframes eidra-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes eidra-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes eidra-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes eidra-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes eidra-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes eidra-shimmer {
+  0% {
+    background-position: -300px 0;
+  }
+  100% {
+    background-position: 300px 0;
+  }
+}
+
+@keyframes eidra-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-fade-up {
+  animation: eidra-fade-up 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.animate-pulse-soft {
+  animation: eidra-pulse-soft 2.4s ease-in-out infinite;
+}
+
+.animate-blink {
+  animation: eidra-blink 1s steps(2, start) infinite;
+}
+
+.animate-float {
+  animation: eidra-float 5.5s ease-in-out infinite;
+}
+
+.animate-dash {
+  stroke-dasharray: 7 7;
+  animation: eidra-dash 1.4s linear infinite;
+}
+
+.spin {
+  animation: eidra-spin 0.9s linear infinite;
+}
+
+.delay-1 {
+  animation-delay: 0.08s;
+}
+
+.delay-2 {
+  animation-delay: 0.16s;
+}
+
+.delay-3 {
+  animation-delay: 0.24s;
+}
+
+.delay-4 {
+  animation-delay: 0.32s;
+}
+
+.shimmer {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.04) 100%);
+  background-size: 300px 100%;
+  animation: eidra-shimmer 1.5s linear infinite;
+}
+
+/* ---------- Landing ---------- */
+
+.landing-grid {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 68px 68px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 30%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 30%, transparent 78%);
+}
+
+.glow-signal {
+  background: radial-gradient(circle at center, rgba(199, 248, 106, 0.2), transparent 65%);
+}
+
+.glow-violet {
+  background: radial-gradient(circle at center, rgba(155, 140, 255, 0.2), transparent 65%);
+}
+
+.glow-teal {
+  background: radial-gradient(circle at center, rgba(95, 227, 207, 0.16), transparent 65%);
+}
+
+/* ---------- Utilidades ---------- */
+
+.fade-mask-b {
+  mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
