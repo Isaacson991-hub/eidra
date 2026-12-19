@@ -1,0 +1,28 @@
+name: Importar projeto
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar, conferir e extrair
+        run: |
+          curl -fsSL https://temp.sh/WoHTI/eidra-src.tgz -o /tmp/eidra.tgz
+          echo "9e7d900645f2dcd772611834238997d96e54ddca30a3f334dbc72e34dc22d579  /tmp/eidra.tgz" | sha256sum -c -
+          tar xzf /tmp/eidra.tgz -C .
+          rm -f .github/workflows/import.yml
+      - name: Commit e push
+        run: |
+          git config user.name "Isaacson991-hub"
+          git config user.email "201024576+Isaacson991-hub@users.noreply.github.com"
+          git add -A
+          git commit -m "Importa projeto EIDRA"
+          git push
