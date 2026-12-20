@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { Cpu, KeyRound, ShieldCheck, Terminal } from 'lucide-react';
-import { ModelsForm, type ModelsSettings, type ProfileInfo } from '@/components/ModelsForm';
+import { ModelsForm, type ModelsSettings } from '@/components/ModelsForm';
 import { requireUser } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { compactNumber } from '@/lib/format';
-import { listProfiles } from '@/lib/providers';
+import { getPanelView, refreshLocalRuntime, resolveSelection } from '@/lib/intelligence';
 import { getSettings, getTodayTokens } from '@/lib/store';
 
 export const metadata: Metadata = { title: 'Modelos' };
@@ -12,29 +12,33 @@ export const dynamic = 'force-dynamic';
 
 const PROFILE_NAMES: Record<string, string> = {
   'eidra-local': 'EIDRA Local',
-  openai: 'OpenAI',
-  anthropic: 'Anthropic',
+  local: 'EIDRA Local',
+  openai: 'OpenAI (legado)',
+  anthropic: 'Anthropic (legado)',
   groq: 'Groq',
+  gemini: 'Gemini',
   openrouter: 'OpenRouter',
+  auto: 'Automático',
+};
+
+const ENV_NAMES: Record<string, string> = {
+  groq: 'GROQ_API_KEY',
+  gemini: 'GEMINI_API_KEY',
+  openrouter: 'OPENROUTER_API_KEY',
 };
 
 export default async function ModelsPage() {
   const user = await requireUser();
   const settings = getSettings(user.id);
   const todayTokens = getTodayTokens(user.id);
-  const profiles: ProfileInfo[] = listProfiles().map((p) => ({
-    id: p.id,
-    name: p.name,
-    description: p.description,
-    configured: p.configured,
-    kind: p.kind,
-    defaultModel: p.defaultModel,
-    keyEnv: p.keyEnv,
-  }));
+  const selection = resolveSelection(settings);
+  await refreshLocalRuntime();
+  const panel = getPanelView();
+  const providers = panel.providers;
 
   const initialSettings: ModelsSettings = {
-    default_profile: settings.default_profile,
-    default_model: settings.default_model,
+    default_profile: selection.profile,
+    default_model: selection.model ?? '',
     temperature: settings.temperature,
     response_style: settings.response_style,
     memory_enabled: Boolean(settings.memory_enabled),
@@ -49,7 +53,7 @@ export default async function ModelsPage() {
     .all(user.id) as { profile: string; model: string; tokens_in: number; tokens_out: number; requests: number }[];
   const totalTokens = usage.reduce((acc, row) => acc + row.tokens_in + row.tokens_out, 0);
   const totalRequests = usage.reduce((acc, row) => acc + row.requests, 0);
-  const configuredCount = profiles.filter((p) => p.id !== 'eidra-local' && p.configured).length;
+  const configuredCount = providers.filter((p) => p.id !== 'local' && p.configured).length;
 
   return (
     <div className="page-wrap">
@@ -58,18 +62,19 @@ export default async function ModelsPage() {
           <p className="eyebrow">Modelos e consumo</p>
           <h1 className="mt-2 text-[30px] font-medium leading-tight tracking-[-0.035em] text-white sm:text-[36px]">Seu motor, suas regras.</h1>
           <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-muted">
-            Escolha qual inteligência responde, ajuste o estilo e controle o gasto de tokens. As chaves ficam apenas no servidor, em variáveis de ambiente.
+            A infraestrutura Multi-Provider escolhe entre o EIDRA Local (modelo generativo próprio em llama.cpp) e os provedores externos gratuitos Groq, Gemini e OpenRouter por tarefa, complexidade, disponibilidade, limites gratuitos, recursos e latência. As chaves ficam apenas no servidor, em variáveis de ambiente.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <span className="chip"><Cpu size={12} /> {profiles.length} motores disponíveis</span>
+          <span className="chip"><Cpu size={12} /> {providers.length} motores disponíveis</span>
           <span className="chip"><KeyRound size={12} /> {configuredCount} provedor(es) externo(s) configurado(s)</span>
+          <span className="chip"><ShieldCheck size={12} /> somente modelos gratuitos</span>
         </div>
       </div>
 
       <div className="mt-7 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-        <div>
-          <ModelsForm initialSettings={initialSettings} profiles={profiles} />
+        <div className="min-w-0">
+          <ModelsForm initialSettings={initialSettings} panel={panel} />
         </div>
 
         <aside className="min-w-0 space-y-5">
@@ -136,30 +141,46 @@ export default async function ModelsPage() {
           <section className="panel p-5">
             <h2 className="flex items-center gap-2 text-[15px] font-medium text-white"><Terminal size={15} className="text-signal" /> Conectar provedores</h2>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
-              Defina as chaves nas variáveis de ambiente do servidor (nunca no banco nem no navegador) e reinicie a aplicação. Depois, selecione o motor acima.
+              Defina as chaves nas variáveis de ambiente do servidor (nunca no banco nem no navegador) e reinicie a aplicação. Depois, use o painel acima para testar cada conexão.
             </p>
             <div className="mt-4 space-y-2">
-              {profiles.filter((p) => p.id !== 'eidra-local').map((p) => (
+              {providers.filter((p) => p.id !== 'local').map((p) => (
                 <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-white/[0.02] px-3 py-2.5">
                   <span className="text-[12.5px] text-ink">{p.name}</span>
                   <span className="flex flex-wrap items-center gap-1.5">
-                    <code className="rounded-md border border-line bg-black/30 px-1.5 py-0.5 font-mono text-[10.5px] text-muted">{p.keyEnv}</code>
+                    <code className="rounded-md border border-line bg-black/30 px-1.5 py-0.5 font-mono text-[10.5px] text-muted">{ENV_NAMES[p.id]}</code>
                     <span className={`chip !py-0.5 text-[10px] ${p.configured ? 'border-signal/25 text-signal' : ''}`}>{p.configured ? 'ok' : 'pendente'}</span>
                   </span>
                 </div>
               ))}
             </div>
             <div className="mt-4 rounded-xl border border-line bg-white/[0.02] p-3.5">
-              <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-faint">Opcionais</p>
+              <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-faint">EIDRA Local (modelo próprio)</p>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+                O modelo é executado no servidor por <code className="font-mono text-[11px] text-signal">llama-server</code>. Nenhuma chave de API é necessária. Inicie com <code className="font-mono text-[11px] text-signal">npm run local:start</code>.
+              </p>
               <ul className="mt-2 space-y-1.5 text-[12px] leading-relaxed text-muted">
-                <li><code className="font-mono text-[11px] text-signal">OPENAI_BASE_URL</code> — endpoint compatível com /chat/completions.</li>
-                <li><code className="font-mono text-[11px] text-signal">OPENAI_MODEL</code>, <code className="font-mono text-[11px] text-signal">ANTHROPIC_MODEL</code>, <code className="font-mono text-[11px] text-signal">GROQ_MODEL</code>, <code className="font-mono text-[11px] text-signal">OPENROUTER_MODEL</code> — modelo padrão de cada provedor.</li>
-                <li><code className="font-mono text-[11px] text-signal">TAVILY_API_KEY</code> — ativa busca web real no módulo Lente.</li>
+                <li><code className="font-mono text-[11px] text-signal">EIDRA_LOCAL_URL</code> — endpoint do runtime (padrão: http://127.0.0.1:8080).</li>
+                <li><code className="font-mono text-[11px] text-signal">EIDRA_LOCAL_MODEL</code> — alias do modelo no runtime (padrão: eidra-local-1).</li>
+                <li><code className="font-mono text-[11px] text-signal">EIDRA_LOCAL_MAX_TOKENS</code> — limite de tokens de saída (padrão: 768).</li>
+                <li><code className="font-mono text-[11px] text-signal">EIDRA_LOCAL_MAX_CONCURRENCY</code> — inferências simultâneas (padrão: 1).</li>
+                <li><code className="font-mono text-[11px] text-signal">EIDRA_LOCAL_TIMEOUT_MS</code> — tempo limite por geração (padrão: 100000).</li>
+                <li><code className="font-mono text-[11px] text-signal">EIDRA_LOCAL_ENABLED</code> — use 0 para desativar o provedor local.</li>
+              </ul>
+              <p className="mt-2 text-[11px] leading-relaxed text-faint">
+                O runtime deve escutar apenas em loopback ou rede privada do servidor. O navegador e o celular falam com a EIDRA; nunca acessam o runtime diretamente.
+              </p>
+            </div>
+            <div className="mt-3 rounded-xl border border-line bg-white/[0.02] p-3.5">
+              <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-faint">Opcional</p>
+              <ul className="mt-2 space-y-1.5 text-[12px] leading-relaxed text-muted">
+                <li><code className="font-mono text-[11px] text-signal">TAVILY_API_KEY</code> — ativa busca web real no módulo Lente (não é usada no modo Local).</li>
+                <li><code className="font-mono text-[11px] text-signal">DATABASE_PATH</code> — caminho do banco SQLite (padrão: data/eidra.db).</li>
               </ul>
             </div>
             <p className="mt-4 flex items-start gap-2 text-[11.5px] leading-relaxed text-faint">
               <ShieldCheck size={13} className="mt-0.5 shrink-0 text-signal" />
-              O navegador só recebe se uma chave existe. O valor nunca sai do servidor e é removido de mensagens de erro.
+              O navegador só recebe se uma chave existe e os 4 últimos caracteres. O valor completo nunca sai do servidor e é removido de mensagens de erro. Chaves antigas de OpenAI e Anthropic permanecem no ambiente, mas não são usadas por esta camada.
             </p>
           </section>
         </aside>
