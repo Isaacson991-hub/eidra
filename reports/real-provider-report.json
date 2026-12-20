@@ -1,0 +1,397 @@
+{
+  "generatedAt": "2026-12-19T03:58:59.224Z",
+  "node": "v24.22.1",
+  "providers": [
+    {
+      "provider": "local",
+      "label": "EIDRA Local",
+      "keyPresent": true,
+      "keyHint": null,
+      "approved": true,
+      "modelsTested": [
+        "eidra-local-1",
+        "openai/gpt-oss-20b"
+      ],
+      "checks": [
+        {
+          "id": "connection",
+          "name": "Conexão e autenticação",
+          "status": "pass",
+          "detail": "Motor local sempre disponível (sem rede).",
+          "latencyMs": 0
+        },
+        {
+          "id": "simple",
+          "name": "Resposta simples",
+          "status": "pass",
+          "detail": "Modelo eidra-local-1 respondeu \"O motor local não possui regra para est…\" (solicitado: eidra-local-1).",
+          "latencyMs": 1
+        },
+        {
+          "id": "complex",
+          "name": "Resposta complexa",
+          "status": "pass",
+          "detail": "Modelo eidra-local-1 · resposta com 130 caracteres: \"O motor local não possui regra para esta solicitação. O roteador automático deve usar um provedor r…\"",
+          "latencyMs": 1
+        },
+        {
+          "id": "streaming",
+          "name": "Streaming",
+          "status": "pass",
+          "detail": "20 pedaço(s) recebido(s); texto montado igual ao final: \"O motor local não possui regra para est…\".",
+          "latencyMs": 0
+        },
+        {
+          "id": "model_selection",
+          "name": "Seleção de modelo",
+          "status": "pass",
+          "detail": "Solicitado eidra-local-1; respondido por eidra-local-1 (único modelo do provedor).",
+          "latencyMs": 0
+        },
+        {
+          "id": "error_handling",
+          "name": "Tratamento de erros",
+          "status": "pass",
+          "detail": "Local recusou modelo inválido: [not_found] Modelo \"eidra-modelo-invalido-xyz\" não está no catálogo de local."
+        },
+        {
+          "id": "rate_limits",
+          "name": "Limites de utilização",
+          "status": "pass",
+          "detail": "Motor local próprio: não usa cota de API."
+        },
+        {
+          "id": "fallback",
+          "name": "Fallback",
+          "status": "pass",
+          "detail": "Primário local devolveu 429 simulado; fallback respondeu com groq/openai/gpt-oss-20b em 249 ms (tentativas: 2).",
+          "latencyMs": 250
+        },
+        {
+          "id": "cancellation",
+          "name": "Cancelamento",
+          "status": "pass",
+          "detail": "Cancelamento retornou [cancelled] Requisição cancelada pelo usuário..",
+          "latencyMs": 0
+        },
+        {
+          "id": "chat",
+          "name": "Integração com o chat",
+          "status": "pass",
+          "detail": "Streaming de chat com local/eidra-local-1; 20 pedaço(s); histórico com 2 mensagens; outra conta sem acesso.",
+          "latencyMs": 0
+        },
+        {
+          "id": "agents",
+          "name": "Integração com os agentes",
+          "status": "pass",
+          "detail": "Núcleo operou via EIDRA Local/eidra-local-1. Declaração: \"Núcleo é um módulo da EIDRA com instruções próprias, operando no provedor EIDRA Local com o modelo eidra-local-1. Não é um modelo independente.\".",
+          "latencyMs": 1
+        },
+        {
+          "id": "intents",
+          "name": "Integração com os Fios de Intenção",
+          "status": "pass",
+          "detail": "Etapa 1 executada por local/eidra-local-1; etapa 2 bloqueada até aprovação humana e depois concluída."
+        }
+      ]
+    },
+    {
+      "provider": "groq",
+      "label": "Groq API",
+      "keyPresent": true,
+      "keyHint": "••••S76L",
+      "approved": true,
+      "modelsTested": [
+        "openai/gpt-oss-20b",
+        "openai/gpt-oss-120b",
+        "eidra-local-1"
+      ],
+      "checks": [
+        {
+          "id": "connection",
+          "name": "Conexão e autenticação",
+          "status": "pass",
+          "detail": "Autenticação aceita. 4 modelo(s) de chat gratuito disponíveis.",
+          "latencyMs": 32
+        },
+        {
+          "id": "simple",
+          "name": "Resposta simples",
+          "status": "pass",
+          "detail": "Modelo openai/gpt-oss-20b respondeu \"ok\" (solicitado: openai/gpt-oss-20b).",
+          "latencyMs": 168
+        },
+        {
+          "id": "complex",
+          "name": "Resposta complexa",
+          "status": "pass",
+          "detail": "Modelo openai/gpt-oss-20b · resposta com 177 caracteres: \"Cache armazena temporariamente dados de acesso frequente para acelerar a recuperação, enquanto fila…\"",
+          "latencyMs": 196
+        },
+        {
+          "id": "streaming",
+          "name": "Streaming",
+          "status": "pass",
+          "detail": "13 pedaço(s) recebido(s); texto montado igual ao final: \"1, 2, 3, 4, 5\".",
+          "latencyMs": 200
+        },
+        {
+          "id": "model_selection",
+          "name": "Seleção de modelo",
+          "status": "pass",
+          "detail": "Solicitado openai/gpt-oss-120b; respondido por openai/gpt-oss-120b.",
+          "latencyMs": 276
+        },
+        {
+          "id": "error_handling",
+          "name": "Tratamento de erros",
+          "status": "pass",
+          "detail": "Adaptador bloqueou modelo inválido ([not_found] Modelo \"eidra-modelo-invalido-xyz\" não está no catálogo de groq.). API real respondeu HTTP 404 (not_found): The model `eidra-modelo-invalido-xyz` does not exist or you do not have access to it. Please pass the full model_id inc…."
+        },
+        {
+          "id": "rate_limits",
+          "name": "Limites de utilização",
+          "status": "pass",
+          "detail": "req 99/100 · tokens 7667/8000"
+        },
+        {
+          "id": "fallback",
+          "name": "Fallback",
+          "status": "pass",
+          "detail": "Primário groq devolveu 429 simulado; fallback respondeu com local/eidra-local-1 em 1 ms (tentativas: 2).",
+          "latencyMs": 1
+        },
+        {
+          "id": "cancellation",
+          "name": "Cancelamento",
+          "status": "pass",
+          "detail": "Cancelamento retornou [cancelled] Requisição cancelada pelo usuário..",
+          "latencyMs": 14
+        },
+        {
+          "id": "chat",
+          "name": "Integração com o chat",
+          "status": "pass",
+          "detail": "Streaming de chat com groq/openai/gpt-oss-20b; 1 pedaço(s); histórico com 2 mensagens; outra conta sem acesso.",
+          "latencyMs": 231
+        },
+        {
+          "id": "agents",
+          "name": "Integração com os agentes",
+          "status": "pass",
+          "detail": "Forja operou via Groq API/openai/gpt-oss-20b. Declaração: \"Forja é um módulo da EIDRA com instruções próprias, operando no provedor Groq API com o modelo openai/gpt-oss-20b. Não é um modelo independente.\".",
+          "latencyMs": 230
+        },
+        {
+          "id": "intents",
+          "name": "Integração com os Fios de Intenção",
+          "status": "pass",
+          "detail": "Etapa 1 executada por groq/openai/gpt-oss-20b; etapa 2 bloqueada até aprovação humana e depois concluída."
+        }
+      ]
+    },
+    {
+      "provider": "gemini",
+      "label": "Google Gemini API",
+      "keyPresent": true,
+      "keyHint": "••••vwZw",
+      "approved": true,
+      "modelsTested": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+        "eidra-local-1"
+      ],
+      "checks": [
+        {
+          "id": "connection",
+          "name": "Conexão e autenticação",
+          "status": "pass",
+          "detail": "Autenticação aceita. 10 modelo(s) flash gratuito(s) no catálogo. A API não informa cabeçalhos de limite de cota.",
+          "latencyMs": 98
+        },
+        {
+          "id": "simple",
+          "name": "Resposta simples",
+          "status": "pass",
+          "detail": "Modelo gemini-3.5-flash-lite respondeu \"Ok\" (solicitado: gemini-3.5-flash-lite).",
+          "latencyMs": 468
+        },
+        {
+          "id": "complex",
+          "name": "Resposta complexa",
+          "status": "pass",
+          "detail": "Modelo gemini-3.5-flash-lite · resposta com 279 caracteres: \"O **cache** armazena dados temporariamente para acesso rápido e leitura imediata, enquanto a **fila…\"",
+          "latencyMs": 560
+        },
+        {
+          "id": "streaming",
+          "name": "Streaming",
+          "status": "pass",
+          "detail": "2 pedaço(s) recebido(s); texto montado igual ao final: \"1, 2, 3, 4, 5\".",
+          "latencyMs": 1207
+        },
+        {
+          "id": "model_selection",
+          "name": "Seleção de modelo",
+          "status": "pass",
+          "detail": "Solicitado gemini-3.1-flash-lite; respondido por gemini-3.1-flash-lite.",
+          "latencyMs": 610
+        },
+        {
+          "id": "error_handling",
+          "name": "Tratamento de erros",
+          "status": "pass",
+          "detail": "Adaptador bloqueou modelo inválido ([not_found] Modelo \"eidra-modelo-invalido-xyz\" não está no catálogo de gemini.). API real respondeu HTTP 404 (not_found): models/eidra-modelo-invalido-xyz is not found for API version v1beta, or is not supported for generateContent. Call Mod…."
+        },
+        {
+          "id": "rate_limits",
+          "name": "Limites de utilização",
+          "status": "pass",
+          "detail": "Gemini não expõe cabeçalhos de cota nesta chamada. Limites gratuitos não são conhecidos pela API."
+        },
+        {
+          "id": "fallback",
+          "name": "Fallback",
+          "status": "pass",
+          "detail": "Primário gemini devolveu 429 simulado; fallback respondeu com local/eidra-local-1 em 0 ms (tentativas: 2).",
+          "latencyMs": 0
+        },
+        {
+          "id": "cancellation",
+          "name": "Cancelamento",
+          "status": "pass",
+          "detail": "Cancelamento retornou [cancelled] Requisição cancelada pelo usuário..",
+          "latencyMs": 12
+        },
+        {
+          "id": "chat",
+          "name": "Integração com o chat",
+          "status": "pass",
+          "detail": "Streaming de chat com gemini/gemini-3.5-flash-lite; 1 pedaço(s); histórico com 2 mensagens; outra conta sem acesso.",
+          "latencyMs": 446
+        },
+        {
+          "id": "agents",
+          "name": "Integração com os agentes",
+          "status": "pass",
+          "detail": "Forja operou via Google Gemini API/gemini-3.5-flash-lite. Declaração: \"Forja é um módulo da EIDRA com instruções próprias, operando no provedor Google Gemini API com o modelo gemini-3.5-flash-lite. Não é um modelo independente.\".",
+          "latencyMs": 1722
+        },
+        {
+          "id": "intents",
+          "name": "Integração com os Fios de Intenção",
+          "status": "pass",
+          "detail": "Etapa 1 executada por gemini/gemini-3.5-flash-lite; etapa 2 bloqueada até aprovação humana e depois concluída."
+        }
+      ]
+    },
+    {
+      "provider": "openrouter",
+      "label": "OpenRouter API",
+      "keyPresent": true,
+      "keyHint": "••••7014",
+      "approved": true,
+      "modelsTested": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "liquid/lfm-3-1.7b:free",
+        "eidra-local-1",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+      ],
+      "checks": [
+        {
+          "id": "connection",
+          "name": "Conexão e autenticação",
+          "status": "pass",
+          "detail": "Autenticação aceita. 11 modelo(s) gratuito(s) no catálogo. Camada gratuita. Cota diária de modelos grátis: 23/50.",
+          "latencyMs": 124
+        },
+        {
+          "id": "simple",
+          "name": "Resposta simples",
+          "status": "pass",
+          "detail": "Modelo nvidia/nemotron-3-ultra-550b-a55b:free respondeu \"ok\" (solicitado: nvidia/nemotron-3-ultra-550b-a55b:free).",
+          "latencyMs": 546
+        },
+        {
+          "id": "complex",
+          "name": "Resposta complexa",
+          "status": "pass",
+          "detail": "Modelo nvidia/nemotron-3-ultra-550b-a55b:free · resposta com 288 caracteres: \"**Cache** armazena dados temporariamente para acelerar acessos futuros a informações já solicitadas…\"",
+          "latencyMs": 1924
+        },
+        {
+          "id": "streaming",
+          "name": "Streaming",
+          "status": "pass",
+          "detail": "3 pedaço(s) recebido(s); texto montado igual ao final: \"1, 2, 3, 4, 5\".",
+          "latencyMs": 1050
+        },
+        {
+          "id": "model_selection",
+          "name": "Seleção de modelo",
+          "status": "pass",
+          "detail": "Solicitado liquid/lfm-3-1.7b:free; respondido por liquid/lfm-3-1.7b:free.",
+          "latencyMs": 500
+        },
+        {
+          "id": "error_handling",
+          "name": "Tratamento de erros",
+          "status": "pass",
+          "detail": "Adaptador bloqueou modelo inválido ([paid_model] O modelo \"eidra-modelo-invalido-xyz\" não é gratuito e não pode ser usado.). API real respondeu HTTP 400 (bad_request): eidra/modelo-invalido-xyz:free is not a valid model ID."
+        },
+        {
+          "id": "rate_limits",
+          "name": "Limites de utilização",
+          "status": "pass",
+          "detail": "cota diária grátis 23/50 · Camada gratuita. Cota diária de modelos grátis: 23/50."
+        },
+        {
+          "id": "fallback",
+          "name": "Fallback",
+          "status": "pass",
+          "detail": "Primário openrouter devolveu 429 simulado; fallback respondeu com local/eidra-local-1 em 0 ms (tentativas: 2).",
+          "latencyMs": 0
+        },
+        {
+          "id": "cancellation",
+          "name": "Cancelamento",
+          "status": "pass",
+          "detail": "Cancelamento retornou [cancelled] Requisição cancelada pelo usuário..",
+          "latencyMs": 12
+        },
+        {
+          "id": "chat",
+          "name": "Integração com o chat",
+          "status": "pass",
+          "detail": "Streaming de chat com openrouter/liquid/lfm-3-1.7b:free; 1 pedaço(s); histórico com 2 mensagens; outra conta sem acesso.",
+          "latencyMs": 329
+        },
+        {
+          "id": "agents",
+          "name": "Integração com os agentes",
+          "status": "pass",
+          "detail": "Forja operou via OpenRouter API/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free. Declaração: \"Forja é um módulo da EIDRA com instruções próprias, operando no provedor OpenRouter API com o modelo nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free. Não é um modelo independente.\".",
+          "latencyMs": 3935
+        },
+        {
+          "id": "intents",
+          "name": "Integração com os Fios de Intenção",
+          "status": "pass",
+          "detail": "Etapa 1 executada por openrouter/liquid/lfm-3-1.7b:free; etapa 2 bloqueada até aprovação humana e depois concluída."
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "tested": 4,
+    "approved": 4,
+    "failed": 0,
+    "skipped": 0,
+    "checks": {
+      "pass": 48,
+      "fail": 0,
+      "skip": 0
+    }
+  }
+}

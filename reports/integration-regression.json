@@ -8,40 +8,176 @@
     "failed": 0
   },
   "checks": [
-    {"name": "Interface e autenticação · página de login carrega com viewport mobile e CSS responsivo", "ok": true, "detail": "viewport presente, 1 folha(s) CSS com @media (verificação automática, não visual)"},
-    {"name": "Interface e autenticação · rota protegida redireciona para login sem sessão", "ok": true, "detail": "HTTP 307 -> /login"},
-    {"name": "Interface e autenticação · cadastro da conta A", "ok": true, "detail": "HTTP 201, conta d901aa46…"},
-    {"name": "Interface e autenticação · logout encerra a sessão no servidor", "ok": true, "detail": "logout 200 e rota protegida voltou a responder 401"},
-    {"name": "Interface e autenticação · login da conta A", "ok": true, "detail": "HTTP 200 com cookie de sessão restaurado"},
-    {"name": "Interface e autenticação · cadastro duplicado é recusado", "ok": true, "detail": "HTTP 409 para e-mail já cadastrado"},
-    {"name": "Interface e autenticação · cadastro da conta B", "ok": true, "detail": "HTTP 201"},
-    {"name": "Painel Multi-Provider · painel lista os 4 provedores e não vaza chaves completas", "ok": true, "detail": "4 provedores, política somente gratuita, keyHint curto, nenhuma chave completa na resposta"},
-    {"name": "Painel Multi-Provider · teste de conexão do provedor Local", "ok": true, "detail": "ok em 335 ms (eidra-local-1)"},
-    {"name": "Painel Multi-Provider · teste de conexão real do provedor Groq", "ok": true, "detail": "ok em 176 ms (openai/gpt-oss-20b)"},
-    {"name": "Painel Multi-Provider · teste de provedor desconhecido retorna 404", "ok": true, "detail": "HTTP 404"},
-    {"name": "Painel Multi-Provider · configuração recusa modelo fora do catálogo gratuito", "ok": true, "detail": "HTTP 422 para modelo pago/inexistente no catálogo gratuito"},
-    {"name": "Chat local, histórico, memória e nove módulos · seleciona o modo Local nas configurações", "ok": true, "detail": "PATCH /api/settings 200"},
-    {"name": "Chat local, histórico, memória e nove módulos · chat local responde com EIDRA Local", "ok": true, "detail": "conversa a903127b…, 33 caracteres"},
-    {"name": "Chat local, histórico, memória e nove módulos · histórico preserva a conversa e continua nela", "ok": true, "detail": "message_count=4, página /app/chat/[id] 200 com histórico renderizado"},
-    {"name": "Chat local, histórico, memória e nove módulos · nove módulos respondem pelo orquestrador com identidade", "ok": true, "detail": "core:eidra-local forge:eidra-local muse:eidra-local lens:eidra-local loom:eidra-local envoy:eidra-local mnemo:eidra-local sight:eidra-local voice:eidra-local"},
-    {"name": "Chat local, histórico, memória e nove módulos · memória contextual: /lembrar guarda e a conversa recupera", "ok": true, "detail": "comando /lembrar, listagem, recuperação contextual e não-recuperação de memória irrelevante OK"},
-    {"name": "Chat local, histórico, memória e nove módulos · feedback grava avaliação e corrige memória", "ok": true, "detail": "feedback \"down\" salvo, correção virou memória, mensagem inexistente 404"},
-    {"name": "Anexos · upload de texto e resumo local com anexo", "ok": true, "detail": "arquivo 27bb642d… enviado, resumo local respondeu 90 caracteres e anexo ficou no histórico"},
-    {"name": "Anexos · upload valida imagem pelo conteúdo real", "ok": true, "detail": "arquivo falso 415; PNG 1x1 válido aceito (201)"},
-    {"name": "Anexos · imagem anexada e modo Local declara limite com honestidade", "ok": true, "detail": "EIDRA Local informou que não interpreta imagens (sem fingir visão)"},
-    {"name": "Fios de Intenção, aprovação, execução e artefatos · cria Fio de Intenção com etapas e agentes", "ok": true, "detail": "fio 4e27dc11… com 4 etapas, motor eidra-local"},
-    {"name": "Fios de Intenção, aprovação, execução e artefatos · etapa fora de ordem é bloqueada pelo servidor", "ok": true, "detail": "HTTP 409: servidor exige concluir a etapa anterior"},
-    {"name": "Fios de Intenção, aprovação, execução e artefatos · aprovação humana é exigida e execução gera artefatos", "ok": true, "detail": "aprovação exigida em pelo menos 1 etapa, 4 etapas concluídas, 1 artefato(s), 1069 caracteres no primeiro"},
-    {"name": "Isolamento entre contas · conta B não acessa conversa, memória, arquivo, fio ou etapa da conta A", "ok": true, "detail": "DELETE conversa 404; chat na conversa de A 404; lista de conversas sem A; memórias isoladas; arquivo de A 404; lista de arquivos sem A; fio de A 404; etapa de A 404; feedback em mensagem de A 404"},
-    {"name": "Chat real por provedor (conta B) · chat manual com Groq", "ok": true, "detail": "openai/gpt-oss-20b → \"ok\" (646 tokens)"},
-    {"name": "Chat real por provedor (conta B) · chat manual com Gemini", "ok": true, "detail": "gemini-3.5-flash-lite → \"ok\" (574 tokens)"},
-    {"name": "Chat real por provedor (conta B) · chat manual com OpenRouter (:free)", "ok": true, "detail": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free → \"ok\" (658 tokens)"},
-    {"name": "Chat real por provedor (conta B) · chat com anexo de texto em provedor real (Groq)", "ok": true, "detail": "modelo leu o anexo e respondeu \"14 de março, sala B\""},
-    {"name": "Chat real por provedor (conta B) · chat com anexo de imagem em provedor com visão (Gemini)", "ok": true, "detail": "perfil gemini, modelo gemini-3.5-flash-lite"},
-    {"name": "Chat real por provedor (conta B) · chat automático escolhe provedor gratuito para tarefa de código", "ok": true, "detail": "roteado para groq / openai/gpt-oss-120b"},
-    {"name": "Fallback automático · chat automático faz fallback quando o primeiro provedor falha", "ok": true, "detail": "Groq (chave inválida) falhou; fallback automático respondeu com gemini / gemini-3.5-flash-lite"},
-    {"name": "Páginas autenticadas e interface · todas as páginas principais abrem autenticadas", "ok": true, "detail": "10 páginas 200, viewport mobile presente e nenhuma chave completa no HTML"},
-    {"name": "Páginas autenticadas e interface · página de Modelos mostra o painel e os testes sem chaves completas", "ok": true, "detail": "Painel, botões de teste e política de gratuidade renderizados no HTML do servidor"}
+    {
+      "name": "Interface e autenticação · página de login carrega com viewport mobile e CSS responsivo",
+      "ok": true,
+      "detail": "viewport presente, 1 folha(s) CSS com @media (verificação automática, não visual)"
+    },
+    {
+      "name": "Interface e autenticação · rota protegida redireciona para login sem sessão",
+      "ok": true,
+      "detail": "HTTP 307 -> /login"
+    },
+    {
+      "name": "Interface e autenticação · cadastro da conta A",
+      "ok": true,
+      "detail": "HTTP 201, conta d901aa46…"
+    },
+    {
+      "name": "Interface e autenticação · logout encerra a sessão no servidor",
+      "ok": true,
+      "detail": "logout 200 e rota protegida voltou a responder 401"
+    },
+    {
+      "name": "Interface e autenticação · login da conta A",
+      "ok": true,
+      "detail": "HTTP 200 com cookie de sessão restaurado"
+    },
+    {
+      "name": "Interface e autenticação · cadastro duplicado é recusado",
+      "ok": true,
+      "detail": "HTTP 409 para e-mail já cadastrado"
+    },
+    {
+      "name": "Interface e autenticação · cadastro da conta B",
+      "ok": true,
+      "detail": "HTTP 201"
+    },
+    {
+      "name": "Painel Multi-Provider · painel lista os 4 provedores e não vaza chaves completas",
+      "ok": true,
+      "detail": "4 provedores, política somente gratuita, keyHint curto, nenhuma chave completa na resposta"
+    },
+    {
+      "name": "Painel Multi-Provider · teste de conexão do provedor Local",
+      "ok": true,
+      "detail": "ok em 335 ms (eidra-local-1)"
+    },
+    {
+      "name": "Painel Multi-Provider · teste de conexão real do provedor Groq",
+      "ok": true,
+      "detail": "ok em 176 ms (openai/gpt-oss-20b)"
+    },
+    {
+      "name": "Painel Multi-Provider · teste de provedor desconhecido retorna 404",
+      "ok": true,
+      "detail": "HTTP 404"
+    },
+    {
+      "name": "Painel Multi-Provider · configuração recusa modelo fora do catálogo gratuito",
+      "ok": true,
+      "detail": "HTTP 422 para modelo pago/inexistente no catálogo gratuito"
+    },
+    {
+      "name": "Chat local, histórico, memória e nove módulos · seleciona o modo Local nas configurações",
+      "ok": true,
+      "detail": "PATCH /api/settings 200"
+    },
+    {
+      "name": "Chat local, histórico, memória e nove módulos · chat local responde com EIDRA Local",
+      "ok": true,
+      "detail": "conversa a903127b…, 33 caracteres"
+    },
+    {
+      "name": "Chat local, histórico, memória e nove módulos · histórico preserva a conversa e continua nela",
+      "ok": true,
+      "detail": "message_count=4, página /app/chat/[id] 200 com histórico renderizado"
+    },
+    {
+      "name": "Chat local, histórico, memória e nove módulos · nove módulos respondem pelo orquestrador com identidade",
+      "ok": true,
+      "detail": "core:eidra-local forge:eidra-local muse:eidra-local lens:eidra-local loom:eidra-local envoy:eidra-local mnemo:eidra-local sight:eidra-local voice:eidra-local"
+    },
+    {
+      "name": "Chat local, histórico, memória e nove módulos · memória contextual: /lembrar guarda e a conversa recupera",
+      "ok": true,
+      "detail": "comando /lembrar, listagem, recuperação contextual e não-recuperação de memória irrelevante OK"
+    },
+    {
+      "name": "Chat local, histórico, memória e nove módulos · feedback grava avaliação e corrige memória",
+      "ok": true,
+      "detail": "feedback \"down\" salvo, correção virou memória, mensagem inexistente 404"
+    },
+    {
+      "name": "Anexos · upload de texto e resumo local com anexo",
+      "ok": true,
+      "detail": "arquivo 27bb642d… enviado, resumo local respondeu 90 caracteres e anexo ficou no histórico"
+    },
+    {
+      "name": "Anexos · upload valida imagem pelo conteúdo real",
+      "ok": true,
+      "detail": "arquivo falso 415; PNG 1x1 válido aceito (201)"
+    },
+    {
+      "name": "Anexos · imagem anexada e modo Local declara limite com honestidade",
+      "ok": true,
+      "detail": "EIDRA Local informou que não interpreta imagens (sem fingir visão)"
+    },
+    {
+      "name": "Fios de Intenção, aprovação, execução e artefatos · cria Fio de Intenção com etapas e agentes",
+      "ok": true,
+      "detail": "fio 4e27dc11… com 4 etapas, motor eidra-local"
+    },
+    {
+      "name": "Fios de Intenção, aprovação, execução e artefatos · etapa fora de ordem é bloqueada pelo servidor",
+      "ok": true,
+      "detail": "HTTP 409: servidor exige concluir a etapa anterior"
+    },
+    {
+      "name": "Fios de Intenção, aprovação, execução e artefatos · aprovação humana é exigida e execução gera artefatos",
+      "ok": true,
+      "detail": "aprovação exigida em pelo menos 1 etapa, 4 etapas concluídas, 1 artefato(s), 1069 caracteres no primeiro"
+    },
+    {
+      "name": "Isolamento entre contas · conta B não acessa conversa, memória, arquivo, fio ou etapa da conta A",
+      "ok": true,
+      "detail": "DELETE conversa 404; chat na conversa de A 404; lista de conversas sem A; memórias isoladas; arquivo de A 404; lista de arquivos sem A; fio de A 404; etapa de A 404; feedback em mensagem de A 404"
+    },
+    {
+      "name": "Chat real por provedor (conta B) · chat manual com Groq",
+      "ok": true,
+      "detail": "openai/gpt-oss-20b → \"ok\" (646 tokens)"
+    },
+    {
+      "name": "Chat real por provedor (conta B) · chat manual com Gemini",
+      "ok": true,
+      "detail": "gemini-3.5-flash-lite → \"ok\" (574 tokens)"
+    },
+    {
+      "name": "Chat real por provedor (conta B) · chat manual com OpenRouter (:free)",
+      "ok": true,
+      "detail": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free → \"ok\" (658 tokens)"
+    },
+    {
+      "name": "Chat real por provedor (conta B) · chat com anexo de texto em provedor real (Groq)",
+      "ok": true,
+      "detail": "modelo leu o anexo e respondeu \"14 de março, sala B\""
+    },
+    {
+      "name": "Chat real por provedor (conta B) · chat com anexo de imagem em provedor com visão (Gemini)",
+      "ok": true,
+      "detail": "perfil gemini, modelo gemini-3.5-flash-lite"
+    },
+    {
+      "name": "Chat real por provedor (conta B) · chat automático escolhe provedor gratuito para tarefa de código",
+      "ok": true,
+      "detail": "roteado para groq / openai/gpt-oss-120b"
+    },
+    {
+      "name": "Fallback automático · chat automático faz fallback quando o primeiro provedor falha",
+      "ok": true,
+      "detail": "Groq (chave inválida) falhou; fallback automático respondeu com gemini / gemini-3.5-flash-lite"
+    },
+    {
+      "name": "Páginas autenticadas e interface · todas as páginas principais abrem autenticadas",
+      "ok": true,
+      "detail": "10 páginas 200, viewport mobile presente e nenhuma chave completa no HTML"
+    },
+    {
+      "name": "Páginas autenticadas e interface · página de Modelos mostra o painel e os testes sem chaves completas",
+      "ok": true,
+      "detail": "Painel, botões de teste e política de gratuidade renderizados no HTML do servidor"
+    }
   ],
   "notes": [
     "Verificação de interface mobile é automática (viewport + CSS com @media + páginas autenticadas 200); não houve inspeção visual em dispositivo.",
