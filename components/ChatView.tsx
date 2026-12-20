@@ -67,10 +67,13 @@ export interface ConversationSummary {
 
 const PROFILE_NAMES: Record<string, string> = {
   'eidra-local': 'EIDRA Local',
+  local: 'EIDRA Local',
   openai: 'OpenAI',
   anthropic: 'Anthropic',
   groq: 'Groq',
+  gemini: 'Gemini',
   openrouter: 'OpenRouter',
+  auto: 'Automático',
 };
 
 function engineName(profile?: string | null): string {
