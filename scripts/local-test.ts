@@ -388,7 +388,7 @@ async function main() {
       // O modelo pode parafrasear (por exemplo, "resposta breve"); exige o sentido e o tema guardados.
       assert(/(curt|breve)/i.test(recall.done.content) && /typescript/i.test(recall.done.content), `resposta não recuperou memória: "${recall.done.content.slice(0, 180)}"`);
       const unrelated = await chat(A!, { module: 'mnemo', content: 'o que você lembra sobre astronomia?' });
-      assert(unrelated.status === 200 && unrelated.done, `unrelated falhou: ${unrelated.errorEvent ?? unrelated.done ? '' : ''}`);
+      assert(unrelated.status === 200 && unrelated.done, `unrelated falhou: ${unrelated.errorEvent ?? unrelated.errorText ?? ''}`);
       assert(!unrelated.done.content.includes('respostas curtas'), 'memória irrelevante foi recuperada');
       return `recall usou a memória pelo modelo local (${recall.done.usage.outputTokens} tokens de saída); pergunta não relacionada não puxou a memória`;
     });
