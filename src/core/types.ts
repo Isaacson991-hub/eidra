@@ -25,7 +25,8 @@ export type TaskType =
   | 'resumo'
   | 'extracao'
   | 'traducao'
-  | 'plano';
+  | 'plano'
+  | 'calculo';
 
 export type Complexity = 1 | 2 | 3;
 
@@ -45,12 +46,14 @@ export interface ModelInfo {
   id: string;
   provider: ProviderId;
   label: string;
+  /** true somente para modelos de camada gratuita. Modelos pagos são recusados. */
   free: boolean;
   qualityTier: 1 | 2 | 3;
   latencyHint: 'low' | 'medium' | 'high';
   capabilities: ModelCapabilities;
   strengths?: TaskType[];
   default?: boolean;
+  /** true somente quando o modelo foi verificado com chamada real. */
   verified?: boolean;
   notes?: string;
 }
@@ -63,9 +66,11 @@ export interface ChatImage {
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
   content: string;
+  /** Imagens anexadas (data URL em base64). Somente provedores com visão recebem imagens. */
   images?: ChatImage[];
 }
 
+/** Especificação de ferramenta no formato OpenAI (usada pelo runtime local quando suportado). */
 export interface ToolSpec {
   type: 'function';
   function: {
@@ -81,6 +86,7 @@ export interface ToolCall {
   arguments: string;
 }
 
+/** Estado sanitizado do runtime de inferência local (nunca inclui chaves). */
 export interface LocalRuntimeInfo {
   runtime: string;
   state: 'ok' | 'loading' | 'unavailable' | 'unknown';
@@ -95,6 +101,7 @@ export interface LocalRuntimeInfo {
   maxTokens: number;
   timeoutMs: number;
   temperature: number | null;
+  /** Memória física informada pelo runtime, quando disponível. */
   memoryUsedMb: number | null;
   tokensPerSecond: number | null;
   promptTokensPerSecond: number | null;
@@ -128,12 +135,15 @@ export interface CompletionRequest {
   signal?: AbortSignal;
   timeoutMs?: number;
   json?: boolean;
+  /** Esquema JSON opcional (saída estruturada garantida por gramática no runtime local). */
   responseSchema?: Record<string, unknown>;
+  /** Ferramentas opcionais; o runtime local as repassa ao modelo quando configurado com --jinja. */
   tools?: ToolSpec[];
   meta?: {
     taskType?: TaskType;
     moduleId?: ModuleId;
     complexity?: Complexity;
+    /** Contexto opcional do host (ex.: anexos do app). Não é enviado ao provedor. */
     context?: Record<string, unknown>;
   };
 }
@@ -141,6 +151,7 @@ export interface CompletionRequest {
 export interface ProviderCompletion {
   text: string;
   provider: ProviderId;
+  /** Modelo efetivamente respondido quando o provedor informa. */
   model: string;
   requestedModel: string;
   usage?: Usage;
@@ -149,6 +160,7 @@ export interface ProviderCompletion {
   rateLimit?: RateLimitInfo;
   streamEvents?: number;
   deltas?: number;
+  /** Chamadas de ferramenta pedidas pelo modelo (quando o runtime suporta). */
   toolCalls?: ToolCall[];
 }
 
@@ -169,6 +181,7 @@ export interface RateLimitInfo {
   limitTokens?: number;
   remainingTokens?: number;
   resetTokens?: string;
+  /** OpenRouter: cota diária de requisições gratuitas. */
   dailyFreeRemaining?: number;
   dailyFreeLimit?: number;
   note?: string;
@@ -180,9 +193,13 @@ export interface ProviderAdapter {
   configured(): boolean;
   keyHint(): string | null;
   listModels(): Promise<ModelInfo[]>;
+  /** Verifica autenticação/disponibilidade sem gerar tokens de chat. */
   probeAuth(): Promise<AuthProbeResult>;
   complete(req: CompletionRequest, onDelta?: DeltaHandler): Promise<ProviderCompletion>;
+  /** Última disponibilidade conhecida (undefined = ainda não verificada). */
   isAvailable?(): boolean | undefined;
+  /** Estado do runtime local para o painel (somente provedor local). */
   runtimeInfo?(): LocalRuntimeInfo | null;
+  /** Atualiza o estado do runtime local (health + props). */
   refreshRuntime?(): Promise<void>;
 }
