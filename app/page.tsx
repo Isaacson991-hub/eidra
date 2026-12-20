@@ -378,7 +378,7 @@ export default function LandingPage() {
       </section>
 
       {/* Agentes */}
-      <section className="relative z-10 mx-auto max-w-6xl px-5 py-20 py-20 sm:px-8 lg:py-24">
+      <section className="relative z-10 mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
         <div className="panel relative overflow-hidden p-7 sm:p-10">
           <div className="glow-signal absolute -right-20 -top-24 h-72 w-72" />
           <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
