@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verificar projeto
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Verificar arquivos e configurações
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in package.json package-lock.json tsconfig.json next.config.ts README.md CHANGELOG.md .env.example .gitignore; do
+            test -f "$f" || { echo "ERRO: arquivo obrigatório ausente: $f"; exit 1; }
+          done
+          for f in site/index.html site/docs.html site/styles.css .github/workflows/ci.yml .github/workflows/pages.yml; do
+            test -f "$f" || { echo "ERRO: arquivo obrigatório ausente: $f"; exit 1; }
+          done
+          for f in scripts/local-setup.sh scripts/local-start.sh scripts/local-stop.sh; do
+            test -f "$f" || { echo "ERRO: script ausente: $f"; exit 1; }
+          done
+          if git ls-files --error-unmatch .env.local >/dev/null 2>&1; then
+            echo "ERRO: .env.local está rastreado no Git"; exit 1
+          fi
+          if git ls-files | grep -E '^(data|runtime|node_modules|\.next|out|dist)/' ; then
+            echo "ERRO: arquivos gerados ou dados locais estão rastreados"; exit 1
+          fi
+          if git ls-files | grep -E '(^|/)\.env(\.|$)' | grep -vE '^\.env\.example$'; then
+            echo "ERRO: arquivo de ambiente rastreado"; exit 1
+          fi
+          if git grep -nIE '(^|[^A-Za-z0-9])(sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|gsk_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,})' -- . ':!package-lock.json' ':!tests' ':!scripts' ':!src/core/errors.ts' ':!.github/workflows' ; then
+            echo "ERRO: possível segredo encontrado em arquivo rastreado"; exit 1
+          fi
+          echo "Verificação de arquivos e segredos concluída."
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Checagem de tipos
+        run: npm run typecheck
+
+      - name: Testes automatizados (HTTP simulado, sem modelo local)
+        run: npm test
+
+      - name: Build de produção
+        run: npm run build
+        env:
+          EIDRA_LOCAL_ENABLED: "0"
+
+      - name: Validar HTML estático do site
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q 'name="viewport"' site/index.html
+          grep -q 'name="viewport"' site/docs.html
+          grep -q 'EIDRA' site/index.html
+          if grep -qE '<script[^>]+src=' site/index.html site/docs.html; then
+            echo "ERRO: site estático não deve carregar scripts externos"; exit 1
+          fi
+          echo "Site estático validado."

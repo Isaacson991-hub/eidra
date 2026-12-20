@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EIDRA — transforma intenção em execução</title>
+<meta name="description" content="EIDRA é um app de inteligência que transforma intenção em execução: chat, memória, nove módulos, Fios de Intenção e um modelo local generativo com llama.cpp.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c7f86a'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='700' font-size='18' fill='%230b0f14'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark">E</span>EIDRA</a>
+    <nav class="links" aria-label="Navegação principal">
+      <a href="#recursos">Recursos</a>
+      <a href="#local">EIDRA Local</a>
+      <a href="#fios">Fios de Intenção</a>
+      <a href="#executar">Como executar</a>
+      <a href="docs.html">Documentação</a>
+      <a href="https://github.com/Isaacson991-hub/eidra" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Intenção → execução</div>
+      <h1>EIDRA transforma a sua <span>intenção</span> em execução verificável.</h1>
+      <p class="lead">Um app full-stack em Next.js com chat em streaming, memória em três camadas, nove módulos de trabalho, nove agentes e Fios de Intenção que planejam, pedem aprovação e geram artefatos reais.</p>
+      <div class="actions">
+        <a class="btn primary" href="docs.html#instalacao">Ver como executar</a>
+        <a class="btn" href="https://github.com/Isaacson991-hub/eidra" rel="noopener">Código no GitHub</a>
+      </div>
+      <div class="badges">
+        <span class="badge">Next.js 16 + React 19</span>
+        <span class="badge">SQLite local</span>
+        <span class="badge">llama.cpp + Qwen2.5-1.5B-Instruct</span>
+        <span class="badge">4 provedores: Local, Groq, Gemini, OpenRouter</span>
+        <span class="badge">Somente modelos gratuitos</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="recursos">
+    <div class="wrap">
+      <h2>O que a EIDRA entrega</h2>
+      <p class="sub">A versão completa roda em um servidor com backend. Esta página estática apresenta o projeto; a aplicação real não roda no GitHub Pages.</p>
+      <div class="grid">
+        <article class="card">
+          <span class="tag">Chat</span>
+          <h3>Chat real com streaming</h3>
+          <p>Respostas geradas por modelo de linguagem, transmitidas em tempo real com SSE, histórico de conversas e continuidade de contexto.</p>
+        </article>
+        <article class="card">
+          <span class="tag">Memória</span>
+          <h3>Memória em três camadas</h3>
+          <p>Preferências, contexto e correções guardados por conta. O comando <code>/lembrar</code> salva memórias e o feedback do usuário vira memória corrigida.</p>
+        </article>
+        <article class="card">
+          <span class="tag">Módulos</span>
+          <h3>Nove módulos, nove agentes</h3>
+          <p>Cada módulo tem diretiva própria e um agente responsável, mas todos usam a mesma infraestrutura de provedores.</p>
+        </article>
+        <article class="card">
+          <span class="tag">Fios de Intenção</span>
+          <h3>Planos com aprovação humana</h3>
+          <p>Um pedido vira um plano em etapas ordenadas. Etapas sensíveis pedem aprovação explícita e geram artefatos armazenados e baixáveis.</p>
+        </article>
+        <article class="card">
+          <span class="tag">Anexos</span>
+          <h3>Arquivos e imagem</h3>
+          <p>Upload de texto, CSV, JSON, código e imagens validados pelo conteúdo real. O modo Local declara seu limite com imagens em vez de fingir visão.</p>
+        </article>
+        <article class="card">
+          <span class="tag">Segurança</span>
+          <h3>Isolamento por conta</h3>
+          <p>Sessão em cookie <code>httpOnly</code>, senha com hash scrypt, validação de origem, limite de requisições e chaves que nunca saem do servidor.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="local">
+    <div class="wrap">
+      <h2>EIDRA Local: inteligência generativa no próprio servidor</h2>
+      <p class="sub">Um modelo aberto carregado por <code>llama.cpp llama-server</code>, sem chave de API e sem enviar dados para fora. É o mesmo motor que responde no chat, nos módulos e nos Fios de Intenção.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Runtime</h3>
+          <p><code>llama.cpp llama-server</code> build <code>b13494</code>, em <code>127.0.0.1:8080</code> (somente loopback), com <code>/health</code>, <code>/props</code> e métricas de geração.</p>
+        </article>
+        <article class="card">
+          <h3>Modelo</h3>
+          <p><code>Qwen2.5-1.5B-Instruct</code> quantização <code>Q4_K_M</code> (GGUF, cerca de 1,1 GB), alias lógico <code>eidra-local-1</code>, contexto de 4096 tokens.</p>
+        </article>
+        <article class="card">
+          <h3>Recursos</h3>
+          <p>Streaming SSE, JSON Schema forçado, JSON Object, tool calling nativo, controle de concorrência, timeout, cancelamento e retry de resposta vazia.</p>
+        </article>
+        <article class="card">
+          <h3>Modos de operação</h3>
+          <p><strong>Local:</strong> só o modelo local, sem fallback externo. <strong>Automático:</strong> o Local é candidato real e externos gratuitos podem ser escolhidos. <strong>Manual:</strong> respeita a escolha do usuário com fallback informado.</p>
+        </article>
+      </div>
+      <p class="note">Sem GPU, o consumo observado do processo do modelo foi de cerca de 1,9 GB de RAM, com velocidade entre 3 e 23 tokens/s conforme a carga do ambiente. Executar o modelo nativamente em Android não foi comprovado; o acesso pelo navegador do celular ao servidor funciona de forma separada.</p>
+    </div>
+  </section>
+
+  <section id="fios">
+    <div class="wrap">
+      <h2>Fio de Intenção em quatro etapas</h2>
+      <p class="sub">O planejamento usa JSON Schema para gerar etapas em português. A ordem, os agentes e a aprovação são garantidos pelo servidor.</p>
+      <div class="flow">
+        <div class="step"><strong>Escopo</strong><p>Entender o objetivo, as premissas e os riscos do pedido.</p></div>
+        <div class="step"><strong>Produção</strong><p>Gerar o conteúdo, código ou análise principal. Exige aprovação humana.</p></div>
+        <div class="step"><strong>Checklist</strong><p>Listar verificações práticas para validar o resultado.</p></div>
+        <div class="step"><strong>Revisão</strong><p>Apontar riscos, lacunas e próximos passos antes da entrega.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="modulos">
+    <div class="wrap">
+      <h2>Nove módulos de trabalho</h2>
+      <p class="sub">Cada módulo tem uma diretiva própria e um agente principal.</p>
+      <div class="modules">
+        <div class="module"><strong>Núcleo</strong><span>Orquestração e raciocínio</span></div>
+        <div class="module"><strong>Forja</strong><span>Código e engenharia</span></div>
+        <div class="module"><strong>Musa</strong><span>Criação e textos</span></div>
+        <div class="module"><strong>Lente</strong><span>Pesquisa e fontes</span></div>
+        <div class="module"><strong>Tear</strong><span>Dados e métricas</span></div>
+        <div class="module"><strong>Enviado</strong><span>Execução com autorização</span></div>
+        <div class="module"><strong>Mnemo</strong><span>Memória autorizada</span></div>
+        <div class="module"><strong>Mirada</strong><span>Imagens e documentos</span></div>
+        <div class="module"><strong>Voz</strong><span>Conversa curta e falada</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="previa">
+    <div class="wrap">
+      <h2>Prévia visual da interface</h2>
+      <p class="sub">Ilustração estática do painel e do chat da versão completa. Não há IA em execução nesta página e nada aqui é enviado a um servidor.</p>
+      <div class="mock" role="img" aria-label="Ilustração da interface da EIDRA com painel lateral e duas mensagens de chat">
+        <div class="mock-bar"><i></i><i></i><i></i></div>
+        <div class="mock-body">
+          <div class="mock-side" aria-hidden="true">
+            <div></div><div></div><div></div><div></div><div></div><div></div>
+          </div>
+          <div class="mock-main">
+            <div class="bubble u">Crie um guia rápido com 4 passos para organizar a rotina de estudos.</div>
+            <div class="bubble a">Fio criado com 4 etapas: escopo, produção, checklist e revisão. A etapa de produção aguarda sua aprovação. Modelo: eidra-local-1 · EIDRA Local.</div>
+            <div class="mock-note">Texto de exemplo ilustrativo, não gerado nesta página.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="executar">
+    <div class="wrap">
+      <h2>Como executar a aplicação completa</h2>
+      <p class="sub">A versão completa precisa de Node.js, banco SQLite e, para o modo Local, do runtime llama.cpp. Ela não é executada no GitHub Pages.</p>
+<pre><code>git clone https://github.com/Isaacson991-hub/eidra.git
+cd eidra
+npm ci
+cp .env.example .env.local
+npm run local:setup      # baixa llama.cpp b13494 e o modelo (Linux x86_64)
+npm run local:start
+npm run build &amp;&amp; npm run start
+# abra http://localhost:3000</code></pre>
+      <p class="sub">Opcional: configure chaves gratuitas de Groq, Gemini ou OpenRouter no <code>.env.local</code>. Sem chaves, o EIDRA Local responde por tudo. Veja o <a href="docs.html">guia completo</a> e o <a href="https://github.com/Isaacson991-hub/eidra#readme" rel="noopener">README</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>EIDRA — transforma intenção em execução.</span>
+    <span><a href="docs.html">Documentação</a> · <a href="https://github.com/Isaacson991-hub/eidra" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+</body>
+</html>

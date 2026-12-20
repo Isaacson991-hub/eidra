@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentação · EIDRA</title>
+<meta name="description" content="Documentação da EIDRA: instalação, configuração, EIDRA Local, modos, provedores, testes, hardware, limitações e hospedagem.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c7f86a'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='700' font-size='18' fill='%230b0f14'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark">E</span>EIDRA</a>
+    <nav class="links" aria-label="Navegação principal">
+      <a href="index.html">Início</a>
+      <a href="#instalacao">Instalação</a>
+      <a href="#configuracao">Configuração</a>
+      <a href="#modos">Modos</a>
+      <a href="#testes">Testes</a>
+      <a href="#hospedagem">Hospedagem</a>
+      <a href="https://github.com/Isaacson991-hub/eidra" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Documentação</div>
+      <h1>Guia da EIDRA</h1>
+      <p class="lead">Arquitetura, instalação, configuração, modos de provedor, testes e a diferença entre a aplicação completa e a página estática publicada no GitHub Pages.</p>
+    </div>
+  </section>
+
+  <section id="arquitetura">
+    <div class="wrap">
+      <h2>Arquitetura atual</h2>
+      <p class="sub">A EIDRA é uma aplicação full-stack em Next.js (App Router). Todo o processamento de IA, autenticação e persistência acontece em um servidor Node.js.</p>
+      <table>
+        <tr><th>Camada</th><th>Tecnologia</th><th>Onde roda</th></tr>
+        <tr><td>Interface</td><td>Next.js 16, React 19, Tailwind CSS 4</td><td>Servidor Node.js</td></tr>
+        <tr><td>API</td><td>Rotas de API do Next.js</td><td>Servidor Node.js</td></tr>
+        <tr><td>Banco</td><td>SQLite via better-sqlite3, arquivo em <code>data/eidra.db</code></td><td>Disco do servidor</td></tr>
+        <tr><td>Autenticação</td><td>Cookie de sessão <code>httpOnly</code> e hash scrypt</td><td>Servidor Node.js</td></tr>
+        <tr><td>Inteligência</td><td>Infraestrutura Multi-Provider em <code>src/</code>, roteador, orquestrador e painel</td><td>Servidor Node.js</td></tr>
+        <tr><td>EIDRA Local</td><td><code>llama.cpp llama-server</code> + Qwen2.5-1.5B-Instruct Q4_K_M</td><td>Processo local do servidor (loopback)</td></tr>
+        <tr><td>Provedores externos</td><td>Groq, Google Gemini e OpenRouter (somente modelos gratuitos)</td><td>Serviços externos, opcionais</td></tr>
+        <tr><td>Site de apresentação</td><td>HTML e CSS estáticos em <code>site/</code></td><td>GitHub Pages</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="instalacao">
+    <div class="wrap">
+      <h2>Instalação</h2>
+      <p class="sub">Requisitos: Node.js 20 ou mais novo e npm. Para o EIDRA Local: Linux x86_64, cerca de 1,3 GB livres em disco e pelo menos 4 GB de RAM (8 GB com folga).</p>
+<pre><code>git clone https://github.com/Isaacson991-hub/eidra.git
+cd eidra
+npm ci
+cp .env.example .env.local   # opcional: preencha apenas as chaves que quiser usar
+npm run local:setup          # baixa llama.cpp b13494 e o GGUF (não baixa o que já existe)
+npm run local:start          # sobe o llama-server em 127.0.0.1:8080
+npm run build
+npm run start                # http://localhost:3000</code></pre>
+      <p class="sub">Para desenvolver: <code>npm run dev</code>. Faça o build com o runtime local parado para evitar falta de memória. Para parar o runtime: <code>npm run local:stop</code>.</p>
+    </div>
+  </section>
+
+  <section id="configuracao">
+    <div class="wrap">
+      <h2>Configuração</h2>
+      <p class="sub">Todas as variáveis são opcionais. O arquivo <code>.env.local</code> é ignorado pelo Git e nunca deve ser enviado ao repositório.</p>
+      <table>
+        <tr><th>Variável</th><th>Função</th></tr>
+        <tr><td><code>EIDRA_LOCAL_ENABLED</code></td><td>Liga ou desliga o provedor Local (padrão <code>1</code>).</td></tr>
+        <tr><td><code>EIDRA_LOCAL_URL</code></td><td>Endpoint do llama-server (padrão <code>http://127.0.0.1:8080</code>, somente loopback ou rede privada).</td></tr>
+        <tr><td><code>EIDRA_LOCAL_MODEL</code></td><td>Alias lógico esperado (padrão <code>eidra-local-1</code>).</td></tr>
+        <tr><td><code>EIDRA_LOCAL_MAX_TOKENS</code></td><td>Teto de tokens de saída por chamada (padrão <code>768</code>).</td></tr>
+        <tr><td><code>EIDRA_LOCAL_MAX_CONCURRENCY</code></td><td>Chamadas simultâneas ao runtime (padrão <code>1</code>).</td></tr>
+        <tr><td><code>EIDRA_LOCAL_TIMEOUT_MS</code></td><td>Tempo máximo por chamada (padrão <code>100000</code>).</td></tr>
+        <tr><td><code>EIDRA_LOCAL_API_KEY</code></td><td>Chave interna opcional entre app e llama-server.</td></tr>
+        <tr><td><code>GROQ_API_KEY</code></td><td>Modelos gratuitos de chat da Groq.</td></tr>
+        <tr><td><code>GEMINI_API_KEY</code></td><td>Família flash gratuita do Google Gemini.</td></tr>
+        <tr><td><code>OPENROUTER_API_KEY</code></td><td>Somente modelos <code>:free</code> com preço zero.</td></tr>
+        <tr><td><code>TAVILY_API_KEY</code></td><td>Pesquisa web no módulo Lente (não usada no modo Local).</td></tr>
+        <tr><td><code>DATABASE_PATH</code></td><td>Caminho do banco SQLite (padrão <code>data/eidra.db</code>).</td></tr>
+      </table>
+      <p class="sub">Chaves nunca são enviadas ao navegador: o painel mostra só os quatro últimos caracteres. Modelos pagos não são usados pelo roteador nem em fallback.</p>
+    </div>
+  </section>
+
+  <section id="modos">
+    <div class="wrap">
+      <h2>Modos Local, Automático e Manual</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Local</h3>
+          <p>Usa só o EIDRA Local. Não existe fallback externo nem busca web. Se o runtime cair, o app informa a indisponibilidade, guarda a conversa e não chama provedores externos. No Fio, um erro local retorna HTTP 503 e a etapa fica como falha.</p>
+        </article>
+        <article class="card">
+          <h3>Automático</h3>
+          <p>O Local participa como candidato real. Em tarefas complexas, provedores externos gratuitos disponíveis pontuam mais. Sem chaves externas, o Local responde por tudo. Se o runtime estiver indisponível, o Local é pulado.</p>
+        </article>
+        <article class="card">
+          <h3>Manual</h3>
+          <p>A escolha do usuário é respeitada. Manual Local nunca sai do Local. Manual em provedor externo mantém o fallback visível já existente, sinalizado no aviso de fallback e na trilha da resposta.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="fios">
+    <div class="wrap">
+      <h2>Fios de Intenção</h2>
+      <p class="sub">Um Fio de Intenção quebra um pedido em quatro etapas ordenadas: escopo, produção, checklist e revisão. As etapas de código, conteúdo e pesquisa exigem aprovação explícita do usuário no servidor. A execução respeita a ordem, registra a trilha e gera artefatos armazenados no banco, disponíveis para download.</p>
+      <p class="sub">No modo Local, o planejamento usa JSON Schema forçado pelo llama.cpp. Títulos, descrições, resumo, premissas e riscos são gerados pelo modelo; a ordem, os agentes, os módulos e a exigência de aprovação são garantidos pela normalização do servidor.</p>
+    </div>
+  </section>
+
+  <section id="testes">
+    <div class="wrap">
+      <h2>Testes</h2>
+<pre><code>npm ci
+npm run typecheck
+npm test                    # 89 testes automatizados com HTTP simulado
+npm run build
+npm run local:start
+npm run test:local          # 18 verificações reais de independência do EIDRA Local
+npm run test:local:fio      # 5 verificações reais do Fio de Intenção local
+npm run test:regression     # regressão ponta a ponta com o servidor de produção</code></pre>
+      <p class="sub">Os testes automatizados usam um servidor HTTP simulado e não exigem o modelo. Os testes <code>test:local</code>, <code>test:local:fio</code> e <code>test:regression</code> usam o runtime real e o modelo carregado. O CI do GitHub Actions executa apenas instalação, tipos, testes simulados, build e verificação de arquivos, porque o runner do GitHub não tem o modelo instalado.</p>
+    </div>
+  </section>
+
+  <section id="hardware">
+    <div class="wrap">
+      <h2>Hardware e limitações</h2>
+      <ul>
+        <li>Ambiente observado nos testes: Linux x86_64 sem GPU, 4 CPUs lógicos e cerca de 8 GB de RAM.</li>
+        <li>Consumo do processo <code>llama-server</code>: cerca de 1,9 GB de RAM.</li>
+        <li>Velocidade observada: 3 a 23 tokens/s conforme a carga; planejamento de um Fio entre 42 e 104 s; cada etapa entre 13 e 90 s.</li>
+        <li>Alvo informado de 2 vCPUs e 4 GB de RAM: o runtime cabe, mas o build do Next.js junto com o modelo pode faltar memória. Faça o build com o runtime parado.</li>
+        <li>Sem GPU é possível usar, com a latência acima. GPU não foi medida.</li>
+        <li>Android: o app pode ser aberto no navegador do celular apontando para o servidor. Executar o modelo nativamente no Android não está implementado nem comprovado.</li>
+        <li>O modelo local é de texto e não interpreta imagens; o modo Local responde com uma mensagem honesta de limite.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="hospedagem">
+    <div class="wrap">
+      <h2>Hospedagem: GitHub Pages x aplicação completa</h2>
+      <div class="note">A EIDRA completa <strong>não funciona no GitHub Pages</strong>. O GitHub Pages só entrega arquivos estáticos e não executa servidor Next.js, rotas de API, SQLite, autenticação de backend nem llama.cpp.</div>
+      <table>
+        <tr><th>Recurso</th><th>GitHub Pages (site estático)</th><th>Aplicação completa</th></tr>
+        <tr><td>Landing, recursos e documentação</td><td>Sim</td><td>Sim</td></tr>
+        <tr><td>Chat com IA real e streaming</td><td>Não</td><td>Sim</td></tr>
+        <tr><td>Contas, login e isolamento</td><td>Não</td><td>Sim</td></tr>
+        <tr><td>Memória, histórico e anexos</td><td>Não</td><td>Sim</td></tr>
+        <tr><td>Fios de Intenção e artefatos</td><td>Não</td><td>Sim</td></tr>
+        <tr><td>EIDRA Local com llama.cpp</td><td>Não</td><td>Sim, no servidor</td></tr>
+        <tr><td>Provedores externos opcionais</td><td>Não</td><td>Sim</td></tr>
+      </table>
+      <p class="sub">Para a aplicação completa, use uma máquina Linux (2 a 4 vCPUs, 4 a 8 GB de RAM), com Node.js 20+, disco persistente para <code>data/</code> e <code>runtime/</code>, HTTPS na frente (proxy reverso) e o runtime llama-server acessível só em loopback. Configure as chaves no ambiente do servidor, nunca no repositório.</p>
+      <p class="sub">Publicação do site estático: o workflow <code>.github/workflows/pages.yml</code> envia a pasta <code>site/</code> para o GitHub Pages a cada alteração na branch <code>main</code>. O workflow <code>.github/workflows/ci.yml</code> roda instalação, tipos, testes, build e verificação de arquivos.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>EIDRA — transforma intenção em execução.</span>
+    <span><a href="index.html">Início</a> · <a href="https://github.com/Isaacson991-hub/eidra" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+</body>
+</html>
