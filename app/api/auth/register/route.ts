@@ -13,17 +13,7 @@ const schema = z.object({
   password: z.string().min(8, 'A senha precisa de pelo menos 8 caracteres.').max(200, 'Senha muito longa.'),
 });
 
-const WELCOME = `## Bem-vindo(a) à EIDRA
-
-Eu transformo intenção em execução. Você pode começar de três formas:
-
-1. **Conversar** — pergunte, peça uma revisão de código, envie um CSV ou rascunhe um texto. Escolha o módulo no topo da conversa.
-2. **Abrir um Fio de Intenção** — descreva um resultado que você quer e eu divido em etapas com agentes. Nada de maior impacto é executado sem a sua autorização.
-3. **Ensinar preferências** — use \`/lembrar seu contexto\` nesta conversa ou adicione itens em **Memória**. Você vê, desativa e apaga tudo quando quiser.
-
-**Transparência:** se nenhum provedor externo estiver configurado, eu respondo com o **EIDRA Local** — um motor determinístico que calcula, analisa CSV, revisa código e gera planos e protótipos, sem enviar seus dados para fora. Em **Modelos** você conecta OpenAI, Anthropic, Groq ou OpenRouter.
-
-O que você quer colocar em movimento?`;
+const WELCOME = `## Bem-vindo(a) à EIDRA\n\nEu transformo intenção em execução. Você pode começar de três formas:\n\n1. **Conversar** — pergunte, peça uma revisão de código, envie um CSV ou rascunhe um texto. Escolha o módulo no topo da conversa.\n2. **Abrir um Fio de Intenção** — descreva um resultado que você quer e eu divido em etapas com agentes. Nada de maior impacto é executado sem a sua autorização.\n3. **Ensinar preferências** — use \`/lembrar seu contexto\` nesta conversa ou adicione itens em **Memória**. Você vê, desativa e apaga tudo quando quiser.\n\n**Transparência:** se nenhum provedor externo estiver configurado, eu respondo com o **EIDRA Local** — um motor determinístico que calcula, analisa CSV, revisa código e gera planos e protótipos, sem enviar seus dados para fora. Em **Modelos** você conecta Groq, Gemini ou OpenRouter — somente modelos gratuitos, com roteamento automático e fallback sem custo.\n\nO que você quer colocar em movimento?`;
 
 export async function POST(req: Request) {
   const originError = assertSameOrigin(req);
