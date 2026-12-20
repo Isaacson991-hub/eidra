@@ -6,7 +6,7 @@ import { isModuleId } from '@/lib/catalog';
 import { getDb } from '@/lib/db';
 import type { TraceStep } from '@/lib/engine/local';
 import { safeJsonParse } from '@/lib/http';
-import { resolveProfile } from '@/lib/providers';
+import { engineLabelFor } from '@/lib/intelligence';
 import { getSettings } from '@/lib/store';
 
 export const metadata: Metadata = { title: 'Conversa' };
@@ -65,8 +65,7 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
     .all(user.id) as ConversationSummary[];
 
   const settings = getSettings(user.id);
-  const { profile, fallbackFrom } = resolveProfile(settings);
-  const engineLabel = profile.kind === 'local' ? (fallbackFrom ? 'Motor local (provedor não configurado)' : 'Motor local') : `${profile.name}`;
+  const engineLabel = engineLabelFor(settings);
   const firstName = user.name.split(/\s+/)[0] || user.name;
 
   return (

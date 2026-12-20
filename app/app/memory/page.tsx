@@ -3,6 +3,7 @@ import { Brain, Download, Layers, Lock, Search } from 'lucide-react';
 import { MemoryManager, type MemoryItem } from '@/components/MemoryManager';
 import { requireUser } from '@/lib/auth';
 import { getDb } from '@/lib/db';
+import { resolveSelection } from '@/lib/intelligence';
 import { getSettings } from '@/lib/store';
 
 export const metadata: Metadata = { title: 'Memória' };
@@ -11,13 +12,14 @@ export const dynamic = 'force-dynamic';
 export default async function MemoryPage() {
   const user = await requireUser();
   const settings = getSettings(user.id);
+  const selection = resolveSelection(settings);
   const rows = getDb()
     .prepare('SELECT id, content, kind, source, pinned, active, created_at, updated_at FROM memories WHERE user_id = ? ORDER BY active DESC, pinned DESC, updated_at DESC')
     .all(user.id) as MemoryItem[];
 
   const initialSettings = {
-    default_profile: settings.default_profile,
-    default_model: settings.default_model,
+    default_profile: selection.profile,
+    default_model: selection.model ?? '',
     temperature: settings.temperature,
     response_style: settings.response_style,
     daily_token_limit: settings.daily_token_limit,

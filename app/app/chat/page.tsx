@@ -3,7 +3,7 @@ import { ChatView, type ConversationSummary } from '@/components/ChatView';
 import { requireUser } from '@/lib/auth';
 import { isModuleId } from '@/lib/catalog';
 import { getDb } from '@/lib/db';
-import { resolveProfile } from '@/lib/providers';
+import { engineLabelFor } from '@/lib/intelligence';
 import { getSettings } from '@/lib/store';
 
 export const metadata: Metadata = { title: 'Nova conversa' };
@@ -14,8 +14,7 @@ export default async function NewChatPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const module = isModuleId(sp.module) ? sp.module : 'core';
   const settings = getSettings(user.id);
-  const { profile, fallbackFrom } = resolveProfile(settings);
-  const engineLabel = profile.kind === 'local' ? (fallbackFrom ? 'Motor local (provedor não configurado)' : 'Motor local') : `${profile.name}`;
+  const engineLabel = engineLabelFor(settings);
   const conversations = getDb()
     .prepare('SELECT id, title, module, updated_at FROM conversations WHERE user_id = ? ORDER BY updated_at DESC LIMIT 50')
     .all(user.id) as ConversationSummary[];
