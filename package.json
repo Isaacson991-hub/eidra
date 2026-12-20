@@ -2,11 +2,24 @@
   "name": "eidra",
   "version": "1.0.0",
   "private": true,
+  "description": "EIDRA — transforma intenção em execução. App Next.js com infraestrutura Multi-Provider compartilhada (Local, Groq, Gemini, OpenRouter).",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/unit/*.test.ts tests/integration/*.test.ts",
+    "test:real": "node scripts/real-test.ts",
+    "test:regression": "node scripts/regression.ts",
+    "test:local": "node scripts/local-test.ts",
+    "test:local:fio": "node scripts/local-fio-test.ts",
+    "local:setup": "bash scripts/local-setup.sh",
+    "local:start": "bash scripts/local-start.sh",
+    "local:stop": "bash scripts/local-stop.sh",
+    "check": "npm run typecheck && npm run build && npm test"
   },
   "dependencies": {
     "better-sqlite3": "13.2.0",

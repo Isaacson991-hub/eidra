@@ -1,6 +1,7 @@
 node_modules
 .next
 out
+dist
 data
 .env
 .env.local
@@ -8,6 +9,10 @@ data
 next-env.d.ts
 *.tsbuildinfo
 .DS_Store
+.eidra-orig
+
+# runtime e modelos locais (binários e GGUF grandes)
+runtime/
 
 # gerado pelo Next.js
 AGENTS.md
