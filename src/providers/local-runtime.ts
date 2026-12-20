@@ -377,6 +377,7 @@ export class LocalRuntimeAdapter implements ProviderAdapter {
     try {
       return await this.completeOnce(req, onDelta);
     } catch (error) {
+      // O modelo pequeno pode encerrar sem conteúdo em prompts conflitantes; tenta uma vez de novo.
       if (error instanceof ProviderError && error.code === 'empty_response' && !req.signal?.aborted) {
         const temperature = typeof req.temperature === 'number' ? Math.min(1.2, req.temperature + 0.1) : 0.8;
         return this.completeOnce({ ...req, temperature }, onDelta);
@@ -651,4 +652,3 @@ export class LocalRuntimeAdapter implements ProviderAdapter {
     }
   }
 }
-
