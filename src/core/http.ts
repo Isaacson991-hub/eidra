@@ -168,6 +168,7 @@ export function extractRetryAfterMs(res: Response, body: unknown): number | unde
 
 function parseRetryAfterFlexible(value: string | null): number | undefined {
   if (!value) return undefined;
+  // Formatos como "7.66s", "1m2.5s", "120ms"
   const msMatch = /^(\d+(?:\.\d+)?)ms$/.exec(value.trim());
   if (msMatch) return Math.max(200, Math.min(600_000, Math.round(Number(msMatch[1]))));
   if (/^\d+(\.\d+)?s$/.test(value.trim())) {

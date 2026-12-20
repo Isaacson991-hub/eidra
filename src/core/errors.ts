@@ -81,6 +81,7 @@ export class ProviderError extends Error {
 
 export function redactSecrets(text: string, maxLength = 500): string {
   let out = String(text ?? '');
+  // Remove valores reais de chaves de ambiente, se presentes.
   for (const name of ['GROQ_API_KEY', 'GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'TAVILY_API_KEY', 'EIDRA_LOCAL_API_KEY']) {
     const value = process.env[name];
     if (value && value.length >= 8) {

@@ -123,6 +123,8 @@ test('capacidades por modelo: visão e áudio variam', () => {
   assert.equal(supportsRequirement(lfm, 'vision'), false);
   assert.equal(supportsRequirement(lite, 'long_context'), true);
   assert.equal(supportsRequirement(getModel('groq', 'allam-2-7b')!, 'tools'), false);
+  // Modelo omni declara visão e áudio; o liquid não.
+  assert.ok(omni);
   assert.equal(omni!.capabilities.vision, true);
   assert.equal(omni!.capabilities.audio, true);
   assert.equal(omni!.free, true);

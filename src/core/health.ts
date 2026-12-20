@@ -141,6 +141,7 @@ export class HealthStore {
 
   private mergeRateLimit(h: ProviderHealth, info: RateLimitInfo): void {
     const merged: RateLimitInfo = { ...(h.rateLimit ?? {}), ...info };
+    // Não apaga a cota diária conhecida quando a resposta não a informa.
     if (info.dailyFreeRemaining === undefined && h.rateLimit?.dailyFreeRemaining !== undefined) {
       merged.dailyFreeRemaining = h.rateLimit.dailyFreeRemaining;
     }
