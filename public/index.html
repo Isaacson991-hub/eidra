@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EIDRA · Provedores e Chat</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #121b2e;
+    --panel-2: #18243c;
+    --line: #263552;
+    --text: #e8eefc;
+    --muted: #93a4c3;
+    --accent: #6aa7ff;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #f87171;
+    --radius: 14px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.45; }
+  header { padding: 18px 16px 10px; max-width: 1180px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: .02em; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+  main { max-width: 1180px; margin: 0 auto; padding: 8px 16px 40px; display: grid; gap: 22px; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .banner { background: #12233f; border: 1px solid #24406b; color: #cfe0ff; border-radius: 10px; padding: 10px 12px; font-size: .85rem; }
+  .providers { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-top h3 { margin: 0; font-size: 1rem; }
+  .pill { font-size: .72rem; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--line); white-space: nowrap; }
+  .pill.ok { color: var(--ok); border-color: #1f6f58; background: #0e2a22; }
+  .pill.untested { color: var(--muted); }
+  .pill.degraded, .pill.rate_limited { color: var(--warn); border-color: #7a5a17; background: #2a210d; }
+  .pill.error, .pill.missing_key { color: var(--err); border-color: #7a2b2b; background: #2a1212; }
+  .kv { display: grid; grid-template-columns: 118px 1fr; gap: 4px 10px; font-size: .84rem; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .err-list { margin: 0; padding-left: 16px; font-size: .8rem; color: #fecaca; }
+  .err-list li { margin-bottom: 2px; }
+  .muted { color: var(--muted); font-size: .8rem; }
+  select, input, textarea, button { font: inherit; color: inherit; }
+  select, input, textarea { background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; width: 100%; }
+  textarea { resize: vertical; min-height: 84px; }
+  button { background: var(--accent); color: #061225; border: 0; border-radius: 9px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
+  button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); }
+  button:disabled { opacity: .55; cursor: wait; }
+  .test-btn { width: 100%; }
+  .test-result { font-size: .8rem; min-height: 1.2em; }
+  .test-result.ok { color: var(--ok); }
+  .test-result.err { color: var(--err); }
+  .chat-shell { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .chat-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .field label { display: block; font-size: .75rem; color: var(--muted); margin-bottom: 4px; }
+  .messages { display: flex; flex-direction: column; gap: 10px; min-height: 160px; max-height: 52vh; overflow-y: auto; padding: 10px; background: #0d1729; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; }
+  .msg { max-width: 88%; padding: 9px 12px; border-radius: 12px; font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.user { align-self: flex-end; background: #1d3f72; }
+  .msg.assistant { align-self: flex-start; background: var(--panel-2); border: 1px solid var(--line); }
+  .msg.system { align-self: center; max-width: 100%; background: transparent; color: var(--muted); font-size: .78rem; padding: 2px 6px; text-align: center; }
+  .meta { margin-top: 6px; font-size: .72rem; color: var(--muted); }
+  .composer { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+  @media (max-width: 640px) {
+    .composer { grid-template-columns: 1fr; }
+    .composer button { width: 100%; }
+    header { padding-top: 14px; }
+    .kv { grid-template-columns: 104px 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>EIDRA · Infraestrutura de Inteligência</h1>
+  <p>Quatro provedores, roteamento automático, somente modelos gratuitos. Chaves ficam no servidor.</p>
+</header>
+<main>
+  <div class="banner">As chaves de API nunca são enviadas ao navegador. O painel mostra apenas os 4 últimos caracteres. Nenhum modelo pago é selecionado automaticamente nem em fallback.</div>
+
+  <section>
+    <h2>Painel de provedores</h2>
+    <div id="providers" class="providers"><p class="muted">Carregando provedores…</p></div>
+  </section>
+
+  <section class="chat-shell">
+    <h2>Chat com streaming</h2>
+    <div class="chat-controls">
+      <div class="field"><label for="account">Conta (isolamento)</label><input id="account" value="conta-demo" autocomplete="off"></div>
+      <div class="field"><label for="mode">Provedor</label>
+        <select id="mode">
+          <option value="auto">Automático</option>
+          <option value="local">Local</option>
+          <option value="groq">Groq</option>
+          <option value="gemini">Gemini</option>
+          <option value="openrouter">OpenRouter</option>
+        </select>
+      </div>
+      <div class="field"><label for="model">Modelo gratuito</label><select id="model"></select></div>
+      <div class="field"><label for="module">Módulo</label><select id="module"></select></div>
+    </div>
+    <div id="messages" class="messages" aria-live="polite"></div>
+    <form id="chat-form" class="composer">
+      <textarea id="message" placeholder="Escreva sua mensagem para a EIDRA…" aria-label="Mensagem"></textarea>
+      <button id="send" type="submit">Enviar</button>
+    </form>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let models = [];
+  const accountInput = $('account');
+  try {
+    const saved = localStorage.getItem('eidra-account');
+    if (saved) accountInput.value = saved;
+  } catch {}
+  accountInput.addEventListener('change', () => {
+    try { localStorage.setItem('eidra-account', accountInput.value.trim() || 'conta-demo'); } catch {}
+    $('messages').textContent = '';
+  });
+
+  const statusLabel = {
+    ok: 'Conectado', degraded: 'Instável', rate_limited: 'Limite 429', error: 'Erro',
+    untested: 'Não testado', missing_key: 'Sem chave',
+  };
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtMs = (ms) => (typeof ms === 'number' ? `${ms} ms` : '—');
+  const fmtTime = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR') : '—');
+
+  function renderLimits(p) {
+    const l = p.limits;
+    if (!l) return 'Sem dados de limite ainda';
+    const parts = [];
+    if (l.limitRequests != null) parts.push(`Requisições: ${l.remainingRequests ?? '?'}/${l.limitRequests}`);
+    if (l.limitTokens != null) parts.push(`Tokens: ${l.remainingTokens ?? '?'}/${l.limitTokens}`);
+    if (l.dailyFreeLimit != null) parts.push(`Cota diária grátis: ${l.dailyFreeRemaining ?? '?'}/${l.dailyFreeLimit}`);
+    if (l.note) parts.push(l.note);
+    return parts.length ? parts.join(' · ') : 'Limite não informado pela API';
+  }
+
+  function renderProviders(panel) {
+    const root = $('providers');
+    root.innerHTML = '';
+    for (const p of panel.providers) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      const options = p.models.map((m) =>
+        `<option value="${esc(m.id)}" ${m.id === p.activeModel ? 'selected' : ''}>${esc(m.label)}</option>`).join('');
+      const errors = p.recentErrors.length
+        ? `<ul class="err-list">${p.recentErrors.slice(0, 3).map((e) => `<li>${esc(e.code)}: ${esc(e.message)} (${esc(fmtTime(e.at))})</li>`).join('')}</ul>`
+        : '<span class="muted">Nenhum erro recente</span>';
+      card.innerHTML = `
+        <div class="card-top">
+          <h3>${esc(p.name)}</h3>
+          <span class="pill ${esc(p.status)}">${esc(statusLabel[p.status] || p.status)}</span>
+        </div>
+        <div class="field">
+          <label>Modelo ativo (gratuito)</label>
+          <select data-model-select="${esc(p.id)}">${options}</select>
+        </div>
+        <dl class="kv">
+          <dt>Chave</dt><dd>${p.configured ? esc(p.keyHint || 'configurada') : 'não configurada'}</dd>
+          <dt>Disponível</dt><dd>${p.available ? 'Sim' : 'Não'}${p.cooldownMsRemaining ? ` (espera ${Math.ceil(p.cooldownMsRemaining / 1000)}s)` : ''}</dd>
+          <dt>Último teste</dt><dd>${p.lastTest ? `${p.lastTest.ok ? 'OK' : 'Falhou'} · ${fmtTime(p.lastTest.at)}${p.lastTest.error ? ` · ${esc(p.lastTest.error)}` : ''}` : '—'}</dd>
+          <dt>Tempo médio</dt><dd>${fmtMs(p.avgLatencyMs)}</dd>
+          <dt>Erros recentes</dt><dd>${errors}</dd>
+          <dt>Consumo</dt><dd>${p.usage.calls} chamada(s) · ${p.usage.failures} falha(s) · ${p.usage.totalTokens} token(s)</dd>
+          <dt>Limites</dt><dd>${esc(renderLimits(p))}</dd>
+        </dl>
+        <button class="test-btn" data-test="${esc(p.id)}">Testar conexão</button>
+        <div class="test-result" data-result="${esc(p.id)}"></div>
+        ${p.notes ? `<div class="muted">${esc(p.notes)}</div>` : ''}
+      `;
+      root.appendChild(card);
+    }
+    root.querySelectorAll('[data-test]').forEach((btn) => {
+      btn.addEventListener('click', () => testProvider(btn.getAttribute('data-test'), btn));
+    });
+  }
+
+  async function testProvider(id, btn) {
+    const out = document.querySelector(`[data-result="${id}"]`);
+    const card = btn.closest('.card');
+    const select = card.querySelector('[data-model-select]');
+    btn.disabled = true;
+    out.className = 'test-result';
+    out.textContent = 'Testando…';
+    try {
+      const res = await fetch(`/api/providers/${encodeURIComponent(id)}/test`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ model: select ? select.value : undefined }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || 'Falha no teste');
+      const r = data.result;
+      out.className = 'test-result ' + (r.ok ? 'ok' : 'err');
+      out.textContent = r.ok
+        ? `OK · ${r.model} · ${r.latencyMs} ms · resposta: ${r.replyPreview || 'ok'}`
+        : `Falhou (${r.errorCode || 'erro'}): ${r.error || 'sem detalhes'}`;
+      renderProviders(data.panel);
+      await loadModels();
+      const newOut = document.querySelector(`[data-result="${id}"]`);
+      if (newOut) { newOut.className = out.className; newOut.textContent = out.textContent; }
+    } catch (e) {
+      out.className = 'test-result err';
+      out.textContent = e.message || String(e);
+    } finally {
+      const currentBtn = document.querySelector(`[data-test="${id}"]`);
+      if (currentBtn) currentBtn.disabled = false;
+    }
+  }
+
+  async function loadProviders() {
+    const res = await fetch('/api/providers');
+    if (!res.ok) throw new Error('Falha ao carregar painel');
+    renderProviders(await res.json());
+  }
+
+  async function loadModels() {
+    const res = await fetch('/api/models');
+    if (!res.ok) return;
+    const data = await res.json();
+    models = data.models || [];
+    renderModelSelect();
+  }
+
+  function renderModelSelect() {
+    const mode = $('mode').value;
+    const sel = $('model');
+    sel.innerHTML = '';
+    if (mode === 'auto') {
+      const opt = document.createElement('option');
+      opt.value = ''; opt.textContent = 'Escolhido pelo roteador';
+      sel.appendChild(opt); sel.disabled = true; return;
+    }
+    sel.disabled = false;
+    const def = document.createElement('option');
+    def.value = ''; def.textContent = 'Padrão do provedor';
+    sel.appendChild(def);
+    for (const m of models.filter((x) => x.provider === mode)) {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = `${m.label}${m.capabilities.vision ? ' · visão' : ''}${m.capabilities.audio ? ' · áudio' : ''}`;
+      sel.appendChild(opt);
+    }
+  }
+  $('mode').addEventListener('change', renderModelSelect);
+
+  async function loadModules() {
+    const res = await fetch('/api/modules');
+    if (!res.ok) return;
+    const data = await res.json();
+    const sel = $('module');
+    sel.innerHTML = '<option value="">Nenhum (chat geral)</option>';
+    for (const m of data.modules) {
+      const opt = document.createElement('option');
+      opt.value = m.id; opt.textContent = `${m.name} — ${m.role}`;
+      sel.appendChild(opt);
+    }
+  }
+
+  function addMessage(role, text) {
+    const box = document.createElement('div');
+    box.className = `msg ${role}`;
+    box.textContent = text;
+    $('messages').appendChild(box);
+    $('messages').scrollTop = $('messages').scrollHeight;
+    return box;
+  }
+
+  $('chat-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const message = $('message').value.trim();
+    if (!message) return;
+    const accountId = (accountInput.value.trim() || 'conta-demo');
+    $('message').value = '';
+    $('send').disabled = true;
+    addMessage('user', message);
+    const bubble = addMessage('assistant', '');
+    bubble.textContent = '…';
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-account-id': accountId },
+        body: JSON.stringify({
+          accountId,
+          message,
+          mode: $('mode').value,
+          model: $('model').value || undefined,
+          moduleId: $('module').value || undefined,
+          stream: true,
+        }),
+      });
+      if (!res.ok || !res.body) {
+        const err = await res.json().catch(() => null);
+        throw new Error(err?.error?.message || 'Falha na requisição');
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let text = '';
+      bubble.textContent = '';
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let idx;
+        while ((idx = buffer.indexOf('\n\n')) >= 0) {
+          const raw = buffer.slice(0, idx); buffer = buffer.slice(idx + 2);
+          const line = raw.split('\n').find((l) => l.startsWith('data: '));
+          if (!line) continue;
+          let evt; try { evt = JSON.parse(line.slice(6)); } catch { continue; }
+          if (evt.type === 'delta') {
+            text += evt.text;
+            bubble.textContent = text;
+            $('messages').scrollTop = $('messages').scrollHeight;
+          } else if (evt.type === 'done') {
+            const meta = document.createElement('div');
+            meta.className = 'meta';
+            const modelLabel = `${evt.providerLabel || evt.provider} · ${evt.model}`;
+            const fb = evt.usedFallback ? ' · fallback acionado' : '';
+            const mod = evt.moduleName ? ` · ${evt.moduleName}` : '';
+            meta.textContent = `${modelLabel}${mod}${fb} · ${evt.latencyMs ?? '?'} ms${evt.disclosure ? ` · ${evt.disclosure}` : ''}`;
+            bubble.appendChild(meta);
+          } else if (evt.type === 'error') {
+            const meta = document.createElement('div');
+            meta.className = 'meta';
+            meta.textContent = `Erro (${evt.error?.code || 'erro'}): ${evt.error?.message || 'falha'}`;
+            if (!text) bubble.textContent = 'Não foi possível responder.';
+            bubble.appendChild(meta);
+          }
+        }
+      }
+    } catch (e) {
+      bubble.textContent = `Erro: ${e.message || e}`;
+    } finally {
+      $('send').disabled = false;
+    }
+  });
+
+  (async () => {
+    try {
+      await Promise.all([loadProviders(), loadModels(), loadModules()]);
+    } catch (e) {
+      $('providers').innerHTML = `<p class="muted">Erro ao carregar: ${esc(e.message || e)}</p>`;
+    }
+  })();
+})();
+</script>
+</body>
+</html>
