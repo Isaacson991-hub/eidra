@@ -25,10 +25,12 @@ interface RunRow {
 
 const PROFILE_NAMES: Record<string, string> = {
   'eidra-local': 'EIDRA Local',
-  openai: 'OpenAI',
-  anthropic: 'Anthropic',
+  openai: 'OpenAI (legado)',
+  anthropic: 'Anthropic (legado)',
   groq: 'Groq',
+  gemini: 'Gemini',
   openrouter: 'OpenRouter',
+  auto: 'Automático',
 };
 
 export default async function AgentsPage() {

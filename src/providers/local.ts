@@ -99,6 +99,7 @@ export function localAnswer(messages: ChatMessage[], meta: CompletionRequest['me
     return { text: `${prefix}Nenhuma mensagem do usuário foi recebida.`, finishReason: 'stop' };
   }
   if (meta.moduleId === 'mirada' && messages.some((m) => m.content.includes('imagem'))) {
+    // O local não processa imagens; apenas declara o limite.
     return {
       text: `${prefix}O motor local não interpreta imagens. Use um provedor com suporte a visão (Gemini ou OpenRouter).`,
       finishReason: 'local_unsupported',
@@ -214,6 +215,7 @@ export class LocalAdapter implements ProviderAdapter {
     const answer = localAnswer(req.messages, req.meta);
     let text = answer.text;
     if (req.maxTokens && req.maxTokens > 0) {
+      // Limita por palavras para respeitar o orçamento aproximado.
       const words = text.split(/\s+/);
       if (words.length > req.maxTokens) text = words.slice(0, req.maxTokens).join(' ');
     }

@@ -133,7 +133,7 @@ export async function openAiCompatibleComplete(opts: OpenAiCompatOptions): Promi
       const code = classifyHttpStatus(res.status);
       const message = extractErrorMessage(errBody, `HTTP ${res.status}`);
       const retryAfterMs = code === 'rate_limit'
-        ? extractRetryAfterMs(res, errBody) ?? 15000
+        ? extractRetryAfterMs(res, errBody) ?? 15_000
         : extractRetryAfterMs(res, errBody);
       throw new ProviderError(code, message, {
         provider,
