@@ -1,0 +1,169 @@
+{
+  "generatedAt": "2026-12-20T04:10:25.820Z",
+  "kind": "local-real-fio",
+  "durationMs": 290441,
+  "baseUrl": "http://127.0.0.1:3104",
+  "environment": {
+    "externalKeysDisabledWithEmptyEnv": true,
+    "profile": "eidra-local",
+    "model": "eidra-local-1"
+  },
+  "intention": "Criar um guia rápido com 4 passos para organizar a rotina de estudos",
+  "timings": {
+    "planMs": 74109,
+    "step0_ms": 36864,
+    "step1_ms": 61894,
+    "step2_ms": 55841,
+    "step3_ms": 59422
+  },
+  "plan": {
+    "name": "Guia de Estudos",
+    "summary": "Guia rápido com 4 etapas para organizar a rotina de estudos.",
+    "assumptions": [
+      "Rotina semanal",
+      "Uso individual"
+    ],
+    "risks": [
+      "Falta de tempo",
+      "Excesso de matérias"
+    ],
+    "steps": [
+      {
+        "idx": 0,
+        "title": "Definir o objetivo",
+        "description": "Definir meta de estudo e horários disponíveis.",
+        "kind": "brief",
+        "agent": "estrategista",
+        "module": "core",
+        "requires_approval": 0
+      },
+      {
+        "idx": 1,
+        "title": "Escrever o guia",
+        "description": "Redigir o guia em quatro passos objetivos.",
+        "kind": "content",
+        "agent": "criador",
+        "module": "muse",
+        "requires_approval": 1
+      },
+      {
+        "idx": 2,
+        "title": "Montar checklist",
+        "description": "Criar checklist de acompanhamento semanal.",
+        "kind": "checklist",
+        "agent": "executor",
+        "module": "envoy",
+        "requires_approval": 0
+      },
+      {
+        "idx": 3,
+        "title": "Revisar o guia",
+        "description": "Revisar clareza, ordem e riscos do guia.",
+        "kind": "review",
+        "agent": "critico",
+        "module": "core",
+        "requires_approval": 0
+      }
+    ],
+    "trace": [
+      {
+        "agent": "estrategista",
+        "title": "Plano inicial proposto",
+        "detail": "4 etapas · domínio Conteúdo",
+        "ms": 42227,
+        "status": "done"
+      },
+      {
+        "agent": "critico",
+        "title": "Plano revisado",
+        "detail": "Premissas, riscos e ordem das etapas verificados",
+        "ms": 31834,
+        "status": "done"
+      }
+    ],
+    "stepOutputs": [
+      {
+        "idx": 0,
+        "kind": "brief",
+        "chars": 863,
+        "preview": "```python\n# Etapa 1: Definir o objetivo\n\n# Meta de estudo: Estudar por 2 horas todos os dias\n# Horários disponíveis: Segunda-feira, quarta-feira, sexta-feira\n\n# Passo 1: Definir meta de estudo\nmeta_estudo = \"Estudar por "
+      },
+      {
+        "idx": 1,
+        "kind": "content",
+        "chars": 1318,
+        "preview": "### Guia rápido para organizar a rotina de estudos\n\n**Passo 1: Definir meta de estudo**\n\n- **Meta de estudo**: Estudar por 2 horas todos os dias\n\n**Passo 2: Definir horários disponíveis**\n\n- **Horários disponíveis**: Seg"
+      },
+      {
+        "idx": 2,
+        "kind": "checklist",
+        "chars": 1175,
+        "preview": "### Checklist de Acompanhamento Semanal\n\n1. **Horários de Estudo**\n   - **Segunda-feira**: 14:00 - 16:00\n   - **Quarta-feira**: 14:00 - 16:00\n   - **Sexta-feira**: 14:00 - 16:00\n\n2. **Meta de Estudo**\n   - Estudar por 2 "
+      },
+      {
+        "idx": 3,
+        "kind": "review",
+        "chars": 1250,
+        "preview": "### Revisão do guia\n\n**Clareza:**\n- O guia é claramente organizado em 4 passos.\n- Cada passo tem uma meta de estudo, horários disponíveis, planos de estudo, e estratégias de estudo.\n\n**Ordem:**\n- Os passos estão em ordem"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": "781730a0-30cb-42eb-9ff9-094dd808ea5f",
+        "name": "guia-de-estudos-escrever-o-guia.md",
+        "kind": "document",
+        "mime": "text/markdown"
+      }
+    ],
+    "artifactPreview": "### Guia rápido para organizar a rotina de estudos\n\n**Passo 1: Definir meta de estudo**\n\n- **Meta de estudo**: Estudar por 2 horas todos os dias\n\n**Passo 2: Definir horários disponíveis**\n\n- **Horários disponíveis**: Segunda-feira, quarta-feira, sexta-feira\n\n**Passo 3: Definir planos de estudo**\n\n- **Segunda-feira**: 14:00 - 16:00\n- **Quarta-feira**: 14:00 - 16:00\n- **Sexta-feira**: 14:00 - 16:00\n\n**Passo 4: Definir estratégias de estudo**\n\n- **Segunda-feira**: LER e REFAZER\n- **Quarta-feira**: "
+  },
+  "project": {
+    "id": "14bbd56d-67e9-41c8-afd8-366e9a4efd5f",
+    "name": "Guia de Estudos",
+    "status": "completed",
+    "profile": "eidra-local",
+    "model": "eidra-local-1"
+  },
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "name": "Preparação sem chaves externas · conta criada, modo Local salvo e painel sem externos configurados",
+      "ok": true,
+      "detail": "local ok; groq/gemini/openrouter não configurados",
+      "durationMs": 262
+    },
+    {
+      "name": "Planejamento do Fio pelo modelo local · POST /api/threads gera plano pelo EIDRA Local com 4 etapas em português",
+      "ok": true,
+      "detail": "\"Guia de Estudos\" em 74.1 s; etapas: brief(estrategista/core) → content(criador/muse) → checklist(executor/envoy) → review(critico/core)",
+      "durationMs": 74110
+    },
+    {
+      "name": "Ordem, aprovação e execução das etapas · etapa fora de ordem é bloqueada",
+      "ok": true,
+      "detail": "HTTP 409 antes de concluir a etapa anterior",
+      "durationMs": 17
+    },
+    {
+      "name": "Ordem, aprovação e execução das etapas · executa todas as etapas com aprovação humana na etapa de conteúdo e gera artefato",
+      "ok": true,
+      "detail": "#1 brief: 36.9 s, 863 chars · #2 content: 61.9 s, 1318 chars · #3 checklist: 55.8 s, 1174 chars · #4 review: 59.4 s, 1250 chars; aprovação exigida; artefato \"guia-de-estudos-escrever-o-guia.md\" com 1318 caracteres",
+      "durationMs": 214051
+    },
+    {
+      "name": "Ordem, aprovação e execução das etapas · página do Fio mostra etapas concluídas e artefato sem chaves",
+      "ok": true,
+      "detail": "GET /app/threads/[id] 200 com o fio \"Guia de Estudos\"",
+      "durationMs": 219
+    }
+  ],
+  "notes": [
+    "Teste real com llama-server b13494 e Qwen2.5-1.5B-Instruct Q4_K_M carregado; planejamento usa JSON Schema forçado pelo llama.cpp.",
+    "As chaves externas foram desativadas nesta instância (variáveis vazias têm prioridade sobre .env.local); nenhum provedor externo foi configurado.",
+    "A normalização operacional do EIDRA garante a ordem escopo → produção → checklist → crítica, agentes, módulos e aprovação; títulos, descrições, resumo, premissas e riscos são gerados pelo modelo."
+  ]
+}

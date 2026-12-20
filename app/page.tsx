@@ -350,7 +350,7 @@ export default function LandingPage() {
                 Comece com o motor local, que já resolve cálculo, CSV, revisão de código, planos e protótipos sem custo. Quando quiser geração livre, conecte um provedor compatível por variável de ambiente. A EIDRA mostra sempre qual motor respondeu.
               </p>
               <div className="mt-7 flex flex-wrap gap-2">
-                {['EIDRA Local', 'OpenAI', 'Anthropic', 'Groq', 'OpenRouter'].map((p) => (
+                {['EIDRA Local', 'Groq', 'Gemini', 'OpenRouter'].map((p) => (
                   <span key={p} className={`chip ${p === 'EIDRA Local' ? 'border-signal/30 text-signal' : 'text-muted'}`}>{p}</span>
                 ))}
               </div>
@@ -378,7 +378,7 @@ export default function LandingPage() {
       </section>
 
       {/* Agentes */}
-      <section className="relative z-10 mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
+      <section className="relative z-10 mx-auto max-w-6xl px-5 py-20 py-20 sm:px-8 lg:py-24">
         <div className="panel relative overflow-hidden p-7 sm:p-10">
           <div className="glow-signal absolute -right-20 -top-24 h-72 w-72" />
           <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">

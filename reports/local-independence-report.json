@@ -1,0 +1,172 @@
+{
+  "generatedAt": "2026-12-20T04:04:44.075Z",
+  "kind": "local-real-independence",
+  "durationMs": 160731,
+  "hardware": {
+    "cpus": 4,
+    "cpuModel": "unknown",
+    "arch": "x64",
+    "platform": "linux",
+    "memTotalMb": 8192,
+    "memAvailableAtStartMb": 6143,
+    "llamaRssMb": 1902
+  },
+  "runtime": {
+    "alias": "eidra-local-1",
+    "modelPath": "runtime/models/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "build": "b13494-22089e2be",
+    "context": 4096,
+    "slots": 1,
+    "rssMb": 1902
+  },
+  "baseUrl": "http://127.0.0.1:3102",
+  "downBaseUrl": "http://127.0.0.1:3103",
+  "environment": {
+    "primaryServerWithoutExternalKeys": true,
+    "downServerHasExternalKeys": {
+      "GROQ_API_KEY": true,
+      "GEMINI_API_KEY": true,
+      "OPENROUTER_API_KEY": true,
+      "TAVILY_API_KEY": false
+    }
+  },
+  "summary": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "section": "Runtime real e independência",
+      "name": "runtime llama.cpp carregado com o modelo Qwen2.5 1.5B",
+      "ok": true,
+      "detail": "alias eidra-local-1, Qwen2.5-1.5B-Instruct Q4_K_M, build b13494-22089e2be, contexto 4096, 1 slot, RSS 1902 MB",
+      "durationMs": 16
+    },
+    {
+      "section": "Runtime real e independência",
+      "name": "cadastro e seleção do modo Local",
+      "ok": true,
+      "detail": "conta criada, perfil eidra-local salvo",
+      "durationMs": 237
+    },
+    {
+      "section": "Runtime real e independência",
+      "name": "painel mostra Local disponível e externos não configurados (sem chaves)",
+      "ok": true,
+      "detail": "4 provedores; local ok com modelo/versão/contexto/slots; groq/gemini/openrouter configured=false e usage.calls=0",
+      "durationMs": 70
+    },
+    {
+      "section": "Runtime real e independência",
+      "name": "botão \"Testar conexão\" do Local executa chamada real",
+      "ok": true,
+      "detail": "ok em 947 ms, modelo eidra-local-1, 13.9 tok/s",
+      "durationMs": 984
+    },
+    {
+      "section": "Runtime real e independência",
+      "name": "botão \"Testar geração\" do Local gera texto real e atualiza o painel",
+      "ok": true,
+      "detail": "\"Para armazenar e recuperar informações.\" em 1986 ms, 11.2 tok/s, última geração registrada",
+      "durationMs": 2005
+    },
+    {
+      "section": "Chat Local: streaming, continuidade, memória, módulos, anexos e código",
+      "name": "chat Local transmite streaming real com o modelo carregado",
+      "ok": true,
+      "detail": "12 deltas em 12.8 s, 685/13 tokens entrada/saída, \"Foco é concentrar-se em um único objetivo principal.…\"",
+      "durationMs": 12768
+    },
+    {
+      "section": "Chat Local: streaming, continuidade, memória, módulos, anexos e código",
+      "name": "continuidade: modelo lembra nome e rotina da mensagem anterior",
+      "ok": true,
+      "detail": "resposta: \"Ana, você estuda 30 minutos por dia.…\"",
+      "durationMs": 3528
+    },
+    {
+      "section": "Chat Local: streaming, continuidade, memória, módulos, anexos e código",
+      "name": "memória: /lembrar, listagem, recuperação contextual e não recuperação",
+      "ok": true,
+      "detail": "recall usou a memória pelo modelo local (47 tokens de saída); pergunta não relacionada não puxou a memória",
+      "durationMs": 48043
+    },
+    {
+      "section": "Chat Local: streaming, continuidade, memória, módulos, anexos e código",
+      "name": "nove módulos respondem pelo modelo local com identidade",
+      "ok": true,
+      "detail": "core:12t forge:12t muse:12t lens:12t loom:12t envoy:12t mnemo:12t sight:12t voice:12t",
+      "durationMs": 71631
+    },
+    {
+      "section": "Chat Local: streaming, continuidade, memória, módulos, anexos e código",
+      "name": "anexo de texto: modelo local lê data e sala do arquivo",
+      "ok": true,
+      "detail": "resposta \"O encontro acontece em 14 de março, na sala B.\"",
+      "durationMs": 2816
+    },
+    {
+      "section": "Chat Local: streaming, continuidade, memória, módulos, anexos e código",
+      "name": "anexo CSV: ferramenta auxiliar calcula a soma exata e o modelo responde",
+      "ok": true,
+      "detail": "soma correta 600 na resposta: \"600\"",
+      "durationMs": 6814
+    },
+    {
+      "section": "Chat Local: streaming, continuidade, memória, módulos, anexos e código",
+      "name": "geração de código no modo Local",
+      "ok": true,
+      "detail": "bloco de 83 caracteres em 3.0 s: \"```typescript function soma(a: number, b: number): number { return a + b; } ```…\"",
+      "durationMs": 3038
+    },
+    {
+      "section": "Chat Local: streaming, continuidade, memória, módulos, anexos e código",
+      "name": "imagem no modo Local declara limite sem enviar nada para fora",
+      "ok": true,
+      "detail": "resposta honesta de limite, perfil local, fallback=false",
+      "durationMs": 138
+    },
+    {
+      "section": "Chat Local: streaming, continuidade, memória, módulos, anexos e código",
+      "name": "ferramentas nativas do llama.cpp: modelo devolve tool_call real",
+      "ok": true,
+      "detail": "tool_call calcular({\"expressao\": \"128 * 7\"}), finish=tool_calls; streaming direto com 4 deltas e 5 tokens",
+      "durationMs": 4761
+    },
+    {
+      "section": "Acesso por rede e interface",
+      "name": "app responde a User-Agent Android via IP da rede, e runtime segue só em loopback",
+      "ok": true,
+      "detail": "login e /app/chat responderam 200 em http://10.90.113.26:3102 com User-Agent Android; runtime recusou conexão em 10.90.113.26:8080 (loopback apenas). Simulação HTTP, sem aparelho físico.",
+      "durationMs": 122
+    },
+    {
+      "section": "Runtime local indisponível com chaves externas presentes",
+      "name": "registro e painel: externos configurados, Local indisponível",
+      "ok": true,
+      "detail": "local=unavailable; externos configurados nesta instância: groq, gemini, openrouter",
+      "durationMs": 223
+    },
+    {
+      "section": "Runtime local indisponível com chaves externas presentes",
+      "name": "chat no modo Local com runtime morto informa indisponibilidade e não chama externos",
+      "ok": true,
+      "detail": "resposta de indisponibilidade salva, usage 0/0, uso externo após o chat: groq:0,gemini:0,openrouter:0",
+      "durationMs": 292
+    },
+    {
+      "section": "Runtime local indisponível com chaves externas presentes",
+      "name": "criar Fio no modo Local sem runtime retorna 503 e não cria projeto nem chama externos",
+      "ok": true,
+      "detail": "HTTP 503 com mensagem clara; projetos antes/depois: 0/0; externos com 0 chamadas",
+      "durationMs": 44
+    }
+  ],
+  "notes": [
+    "Testes reais com llama-server b13494 e Qwen2.5-1.5B-Instruct Q4_K_M carregado; nenhuma resposta foi simulada.",
+    "O acesso \"Android\" é uma requisição HTTP com User-Agent de celular Android e viewport mobile; não houve aparelho físico nem execução do modelo no Android.",
+    "As chaves externas do ambiente foram removidas da instância principal e mantidas apenas na instância de runtime morto, para comprovar que o modo Local não aciona provedores externos.",
+    "A instância primária escuta em 0.0.0.0 para o teste via IP da rede; o runtime llama.cpp permanece em 127.0.0.1:8080 e recusou conexão pelo IP da rede."
+  ]
+}
