@@ -38,14 +38,18 @@ export interface EidraRequest {
   temperature?: number;
   timeoutMs?: number;
   signal?: AbortSignal;
+  /** Quando definido, a resposta é entregue em partes via streaming. */
   onDelta?: (delta: string) => void;
   allowFallback?: boolean;
   maxAttempts?: number;
   accountId?: string;
   intentThreadId?: string;
   json?: boolean;
+  /** Esquema JSON opcional para saída estruturada (usado no planejamento local). */
   responseSchema?: Record<string, unknown>;
+  /** Ferramentas opcionais repassadas ao runtime local (quando suportado). */
   tools?: import('./core/types.ts').ToolSpec[];
+  /** Contexto do app (ex.: anexos, memórias) entregue ao adaptador local. */
   context?: Record<string, unknown>;
 }
 

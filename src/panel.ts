@@ -28,6 +28,7 @@ export interface PanelProviderView {
   freeOnly: true;
   models: Array<{ id: string; label: string; capabilities: ModelCapabilities }>;
   notes: string | null;
+  /** Estado do runtime de inferência local (somente provedor local). */
   runtime: LocalRuntimeInfo | null;
 }
 
@@ -160,6 +161,7 @@ export async function testProviderConnection(
   }
   const started = Date.now();
   try {
+    // Coleta limites conhecidos sem gerar tokens de chat (listagem de modelos / chave).
     try {
       const probe = await adapter.probeAuth();
       if (probe.rateLimit) orchestrator.health.recordRateLimit(providerId, probe.rateLimit);
